@@ -290,15 +290,17 @@ extern _Thread_local uint64_t plat_fault_ret;   // the word at the stack top: a 
 _Noreturn void plat_reexec(void);
 
 // A crash in this executable's own code (an access violation, an illegal instruction, a division by zero, a stack
-// overflow) goes to fn, which reports it and must end the process. Faults in other modules (drivers) are left to the
-// OS. The write-fault hook above runs first.
+// overflow) goes to fn, which reports it and must end the process. Faults in other modules (drivers) are left to their
+// own handlers; on Windows one nobody handles reaches fn too, with the module's file name. The write-fault hook above
+// runs first.
 typedef struct {
     const char *what;          // "access violation", "illegal instruction", ...
     uint32_t code;             // the Windows exception code or the signal number
     uintptr_t rip, offset;     // the faulting instruction, and its offset in its module
     int access;                // the data access that faulted: 0 read, 1 write, 8 execute; -1 when not an access
     uint64_t addr;             // its address when access >= 0
-    const char *module;        // where rip is: "mkw", "mkwgame" or "no module" (offset is then rip); NULL: mkw
+    const char *module;        // where rip is: "mkw", "mkwgame", "no module" (offset is then rip) or, from the
+                               // unhandled-exception filter, another module's file name ("nvoglv64.dll"); NULL: mkw
     uintptr_t ret;             // rip in no module: the word at rsp, the caller's return address after a wild call
 } PlatCrash;
 void plat_crash_hook(void (*fn)(const PlatCrash *c));

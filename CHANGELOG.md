@@ -140,7 +140,11 @@ Off by default, and why:
 
 ### Tested
 
-- (from the packages, after `prep_check.py --draft` on Linux and Windows)
+From the packages Actions built for this tag, before publishing:
+
+- The whole setup from the Linux AppImage (game 1.0.0) ran every step (generate, compile, shaders, warm-up) and ended
+  OK.
+- The whole setup from the Windows zip (Windows PC, game 1.0.0) ran every step and ended OK.
 
 ## 0.1.18
 

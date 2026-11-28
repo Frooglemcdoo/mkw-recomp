@@ -42,6 +42,7 @@ the GPU still run one after the other instead of side by side. If you know Vulka
 - **#914 by @joske: runs on Linux with 16 KiB pages** (Apple silicon).
 - **#946 by @Gag21: the *Virtual core gate* row shows the right state**; its "On" crashed the game at start.
 - **#947 by @Gag21: the HDR tone mapper can be picked on the start screen.**
+- **#951 by @Gag21: *Start screen: Always* also opens it when `mkw` is started with no arguments.**
 - **#843 by @louisdibiasi: the Linux `mkw` finds its `lib/` folder.**
 - **#888 by @louisdibiasi: Steam shortcuts with odd characters are kept.**
 - **#890 by @louisdibiasi: incomplete backups of linked folders are refused.**

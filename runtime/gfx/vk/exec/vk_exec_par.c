@@ -225,6 +225,7 @@ static void send_ready(int wait);
 
 // The job: its chunks become takeable as they are handed out (P.avail), by the threads woken here.
 static void job_start(void) {
+    vk_usnap_join();   // MKW_USNAP_SPLIT: the chunks bind from the whole snapshot
     P.t_job = kern_now_ns();
     for (int k = 0; k < MAX_CHUNKS; k++) __atomic_store_n(&P.ready[k], 0, __ATOMIC_RELEASE);
     plat_mutex_lock(&P.lock);

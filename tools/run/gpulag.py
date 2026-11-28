@@ -6,7 +6,7 @@ Why: with a GPU as slow as the replay each millisecond the GPU starts earlier is
 below told the uniform snapshot (1.85 ms) and the head's first 64 draws (1.3 ms) apart.
 
 Marks (runtime): rb replay start; m0 mirror begun; u1/u2/u3 uniform ranges collected, sorted, merged and resolved; ub
-snapshot copied; he serial head ends; pk prescan and slot check done; c0 chunks out; sp a part goes (first one);
+snapshot copied (with MKW_USNAP_SPLIT its first batch); u4 the whole snapshot joined; he serial head ends; pk prescan and slot check done; c0 chunks out; sp a part goes (first one);
 s0 recorder caught up; su uploads flushed; sq prologue made (shadow sync, mirror copies); s1 past the write-back
 wait; s2 holding the queue; gpu the simulated GPU's run (MKW_GPU_SIM). Only submits over --draws draws whose GPU was
 idle when they came (else the start is the previous one's end).
@@ -19,10 +19,10 @@ from __future__ import annotations
 import argparse
 import statistics
 
-MARKS = ("rb", "m0", "u1", "u2", "u3", "ub", "he", "pk", "c0", "sp", "s0", "su", "sq", "s1", "s2")
+MARKS = ("rb", "m0", "u1", "u2", "u3", "ub", "u4", "he", "pk", "c0", "sp", "s0", "su", "sq", "s1", "s2")
 STEPS = [("rb", "m0"), ("m0", "u1"), ("u1", "u2"), ("u2", "u3"), ("u3", "ub"), ("ub", "sp"), ("sp", "s0"),
          ("s0", "su"), ("su", "sq"), ("sq", "s1"), ("s1", "s2"), ("s2", "gs"), ("rb", "gs"),
-         ("ub", "he"), ("he", "pk"), ("pk", "c0")]
+         ("ub", "he"), ("he", "pk"), ("pk", "c0"), ("rb", "u4")]
 
 
 def main() -> int:

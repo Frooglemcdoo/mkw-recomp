@@ -2061,6 +2061,7 @@ static bool open_window(void) {
     }
     L.win = SDL_CreateWindow("Mario Kart World", w, h, f);
     if (L.win) app_icon_set(L.win);
+    settings_hdr_window(L.win);   // the Screen tab's HDR rows ask this window's display
     L.ren = L.win ? SDL_CreateRenderer(L.win, nullptr) : nullptr;
     if (!L.ren) {
         snprintf(L.no_window, sizeof L.no_window, "The start screen's window cannot open (%.200s), and the game files are "
@@ -2395,6 +2396,7 @@ extern "C" int launcher_run(void) {
     for (SDL_Gamepad *&g : L.pad_open)
         if (g) SDL_CloseGamepad(g), g = nullptr;
     SDL_DestroyRenderer(L.ren);
+    settings_hdr_window(nullptr);
     SDL_DestroyWindow(L.win);
     SDL_Quit();
     if (L.directory_restart) plat_reexec();

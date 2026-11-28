@@ -203,9 +203,12 @@ static void tab_screen(float scale) {
 // The HDR rows after HDR: the tone mapper (gfx_shader.c; its programs come from tools/shaders/renodx.py, so without
 // them the row is greyed out) and the peak and paper white the game is told (gfx_hdr.c), all only while HDR is on, and
 // the two values only with PsychoV35 (with the game's curve the console's system values hold).
+static void *g_hdr_window;   // the start screen's window, NULL in the game (settings_hdr_window)
+void settings_hdr_window(void *sdl_window) { g_hdr_window = sdl_window; }
+
 static void hdr_rows(void) {
     uint16_t peak, white;
-    const bool on = gfx_hdr_output(&peak, &white) != 0;
+    const bool on = gfx_hdr_output(&peak, &white) != 0 || (g_hdr_window && gfx_hdr_expected(g_hdr_window));
     {
         static const char *const vals[] = {"vanilla", "psychov"};
         const char *names[2] = {menu_text(UI_MENU_HDR_TONEMAP_VANILLA), menu_text(UI_MENU_HDR_TONEMAP_PSYCHOV)};

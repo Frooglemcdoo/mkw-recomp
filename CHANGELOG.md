@@ -53,8 +53,9 @@ the GPU still run one after the other instead of side by side. If you know Vulka
 - **#871 by @dung997tb: the README in Vietnamese.**
 - **#872 by @dung997tb: the missing Discord label in German.**
 - **#823 by @andre98king: Italian on/off and option names fixed.**
-- DLSS and Frame Generation on Linux (#788, from @nullexxx's pull request); `MKW_HDR_FORCE=1` for Wayland when SDL
-  says SDR.
+- DLSS on Linux (#788, from @nullexxx's pull request): put `libnvidia-ngx-dlss.so` next to `mkw` by hand, as
+  `docs/project/upscaling.md` shows (not downloaded for you yet); its Frame Generation is untested on Linux.
+  `MKW_HDR_FORCE=1` turns HDR on for Wayland when SDL says SDR.
 - The game's own texts in Vietnamese, Ukrainian, Indonesian, Arabic (right to left) and Hindi.
 - Split screen on NVIDIA under Linux: 4 players from 30.7 to ~24 ms a frame on an RTX 3090 (#641, #893), and the
   replay on 5 threads on CPUs with 12 or more threads (#600).

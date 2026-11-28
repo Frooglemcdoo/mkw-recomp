@@ -1266,11 +1266,17 @@ static int perf_quality(uint32_t w, uint32_t ow) {   // NVSDK_NGX_PerfQuality_Va
 
 static void feat_release(void *f) { N.release((NgxHandle *)f); }   // completion thread
 
-static int dlss_feature(VkCommandBuffer cb, uint32_t w, uint32_t h, uint32_t ow, uint32_t oh, int hdr) {
+// sw x sh: the game's screen target, which the setting's share is of; ow x oh: the upscaler's output, larger when
+// retargeted (retarget_wanted).
+static int dlss_feature(VkCommandBuffer cb, uint32_t w, uint32_t h, uint32_t sw, uint32_t sh, uint32_t ow, uint32_t oh,
+                        int hdr) {
     // created for the largest render size the setting gives (the game's dynamic resolution only goes below it), so a
-    // smaller frame runs on the same feature with its render subrectangle
+    // smaller frame runs on the same feature with its render subrectangle. The share is of the game's screen: of the
+    // retargeted output, Quality on a 2560x1440 game drawn into 3940x2216 made a 2628x1479 feature, whose range
+    // has no room for the game's 1707x960 frames, and every evaluation failed (bad00005; Windows, RTX 3070,
+    // 29/11/2026); of the screen it is 1708x961, as with MKW_TEMPORAL_RETARGET=0, where it ran.
     int pm = vk_tmp_scene_permille();
-    uint32_t mw = pm ? (ow * (uint32_t)pm + 999) / 1000 : w, mh = pm ? (oh * (uint32_t)pm + 999) / 1000 : h;
+    uint32_t mw = pm ? (sw * (uint32_t)pm + 999) / 1000 : w, mh = pm ? (sh * (uint32_t)pm + 999) / 1000 : h;
     if (mw < w) mw = w;
     if (mh < h) mh = h;
     if (mw > ow) mw = ow;
@@ -1515,7 +1521,9 @@ static int run_upscaler(VkExec *ex, const Img *color, const Img *out, int via_dr
                            VK_FILTER_NEAREST);
         ok = 1;
     } else if (T.engine == VK_TMP_DLSS) {
-        if (dlss_feature(cb, w, h, uw, uh, hdr)) {
+        // the share of the game's screen when retargeted; without it, of the scene-shaped picture as before (#893:
+        // above 16:9 the screen target is wider than that picture, and a share of it is untested there)
+        if (dlss_feature(cb, w, h, big ? out->w : uw, big ? out->h : uh, uw, uh, hdr)) {
             NgxParam *p = NULL;
             if (NGX_OK(N.alloc_params(&p)) && p) {
                 NgxResourceVK rc = res_image(cview, color->image, color->format, w, h, VK_IMAGE_ASPECT_COLOR_BIT, 0);

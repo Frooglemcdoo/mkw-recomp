@@ -713,7 +713,12 @@ static int want_launcher(int argc, char **argv) {
             i++;
         else return 0;   // --play, a mode, --seconds: straight in
     }
-    return asked || !rt_game_builtin();
+    if (asked || !rt_game_builtin()) return 1;
+    // build/mkw on a plain start (a shortcut, the file manager) goes straight in, as the tools that run it expect; with
+    // Start screen set to Always (MKW_START_SCREEN, General tab) it opens the start screen as the player's build does.
+    // The tools keep their start with --play or MKW_NO_LAUNCHER=1 (tools/runner/launch.py sets it).
+    cfg_init();
+    return !strcmp(cfg_value("MKW_START_SCREEN"), "always");
 }
 
 static const char *launcher_romfs_arg;

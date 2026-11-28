@@ -39,6 +39,7 @@
 #include <string.h>
 
 #include "cfg.h"
+#include "prof.h"
 #include "host.h"
 #include "nvn_api.h"
 #include "prof.h"
@@ -240,7 +241,7 @@ static void job_start(void) {
 static void publish(int upto) {
     if (!P.pipe_now || upto <= P.avail) return;
     if (P.precheck) precheck();
-    if (!P.avail) job_start(), P.ch0_pub_ns += P.t_job - P.t_walk;
+    if (!P.avail) job_start(), P.ch0_pub_ns += P.t_job - P.t_walk, simtrace("c0", P.fence, 0, 0);   // chunks out
     plat_mutex_lock(&P.lock);
     __atomic_store_n(&P.avail, upto, __ATOMIC_RELEASE);
     plat_cond_broadcast(&P.work);
@@ -336,12 +337,14 @@ static int head_end(const Pos *at, const VkExec *w, int draws) {
     *c->ex = *w;
     P.head_now = 0, P.head_at = draws;
     P.n_head++, P.head_ndraws += (uint64_t)draws, P.head_ns += kern_now_ns() - P.t_walk;
+    simtrace("he", P.fence, (uint64_t)draws, 0);   // MKW_SIMTRACE: the serial head ends (prescan and slot check next)
     int nupd, ncond, nq;
     P.ntid = P.pre_from = 0;
     if (P.precheck)
         for (int s = 0; s < NVN_BIND_STAGES; s++) tid_note(w->tex[s], 128);
     if (!prescan(at, P.handles, P.n, &nupd, &ncond, &nq)) return 0;
     if (P.precheck) precheck();
+    simtrace("pk", P.fence, 0, 0);   // MKW_SIMTRACE: prescan and slot check done
     nupd += P.nupd, ncond += P.ncond;
     if (nupd > P.cupd && !(P.upd = realloc(P.upd, sizeof *P.upd * (size_t)(P.cupd = nupd + 1024))))
         rt_fatal("vk: out of memory (replay chunks)");

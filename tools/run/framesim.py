@@ -24,7 +24,7 @@ Limits: waits for a virtual core and for host locks count as work; the CPU the r
 modelled (the replay took +4.9 ms with the game ahead, sim2-ahead35dry); a change that makes the game take another
 path (another wait, another submit) is not either: the chains are the measured ones.
 
-Usage: uv run tools/run/framesim.py TRACE [--batch FILE] [--replay-scale K] [--free-over N] [--gpu-ms MS] [--overlap]
+Usage: uv run tools/run/framesim.py TRACE [--batch FILE] [--replay-scale K] [--free-over N] [--gpu-ms MS] [--overlap] [--lag-cut MS]
                                          [--no-wait 0,2,3,4] [--skip N]
 """
 
@@ -98,6 +98,7 @@ class Opts:
     gpu_ms: float | None = None
     overlap: bool = False
     no_wait: frozenset[int] = frozenset()
+    lag_cut_ms: float = 0.0
 
 
 @dataclass
@@ -149,7 +150,8 @@ def simulate(tr: Trace, o: Opts) -> dict[int, int]:
         g_prev = state.get("g_prev", 0)
         for f in sorted(gpu_pending):
             s = subs[f]
-            first = state["rb_" + str(f)] if o.overlap else min(state["rb_" + str(f)] + part.get(f, 0), issued_new[f])
+            p = max(0, part.get(f, 0) - int(o.lag_cut_ms * 1e6))
+            first = state["rb_" + str(f)] if o.overlap else min(state["rb_" + str(f)] + p, issued_new[f])
             gs = max(first, g_prev)
             g_prev = gpu_new[f] = int(max(gs + s.draws * ns_per_draw, issued_new[f]))
         gpu_pending.clear()
@@ -251,11 +253,13 @@ def variant_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--gpu-ms", type=float, help="simulated GPU ms per 1000 draws (default: the run's)")
     ap.add_argument("--overlap", action="store_true", help="the GPU may start when the replay starts a submit")
     ap.add_argument("--no-wait", default="", help="wait kinds that no longer wait (0, 2, 3, 4)")
+    ap.add_argument("--lag-cut", type=float, default=0.0,
+                    help="ms less from a submit's replay start to its first part reaching the GPU (not below 0)")
 
 
 def opts(a: argparse.Namespace) -> Opts:
     nw = frozenset(int(x) for x in a.no_wait.split(",") if x)
-    return Opts(a.replay_scale, a.free_over, a.gpu_ms, a.overlap, nw)
+    return Opts(a.replay_scale, a.free_over, a.gpu_ms, a.overlap, nw, a.lag_cut)
 
 
 def main(argv: list[str] | None = None) -> int:

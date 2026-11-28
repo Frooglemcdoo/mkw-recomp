@@ -162,6 +162,8 @@ static const CfgRow rows[] = {
     S("PUSH_SKIP", "performance", "1", "0|1", RESTART),
     S("SPLIT_DRAWS", "performance", "64", "0..1000", RESTART),
     S("SPLIT_US", "performance", "2000", "0..20000", RESTART),
+    S("SPLIT_DRAWS_FIRST", "performance", "16", "0..1000", RESTART),
+    S("SPLIT_US_FIRST", "performance", "0", "0..20000", RESTART),
     // Vulkan
     S("VK_VALIDATION", "performance", "0", "0|1", RESTART),
     S("VK_DYN_VERTEX", "performance", "", "0|1", RESTART),
@@ -357,6 +359,7 @@ static const CfgRow rows[] = {
     K("TRACE_UBO"),
     K("TRACE_UBO_OUT"),
     K("UBO_SNAPSHOT"),
+    K("USNAP_PAR"),
     K("UI_PANE_MAP"),
     K("UPDATE_AS"),
     K("UPDATE_REPO"),

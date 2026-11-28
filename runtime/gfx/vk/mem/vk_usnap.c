@@ -20,10 +20,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "prof.h"
 #include "host.h"
 #include "nvn_api.h"
 #include "vk.h"
 #include "platform/platform.h"
+#include "tex.h"
 #include "vk_usnap_int.h"
 
 #define ARENA_MIN (4u << 20)
@@ -255,6 +257,64 @@ static void cmp_note(uint64_t lo, uint64_t n, const uint8_t *took) {
                         (unsigned long long)n, (unsigned long long)diff);
 }
 
+// The merge, the pool lookups and the copy split over the texture workers (tex_par_for): on build/cap/race2pl a big
+// 2-player submission collects ~15,500 ranges into ~2,100 regions, and merging and resolving them took 1.04 ms and the
+// copy 0.37 on the replay thread before its first part could go to the GPU (lg1, 28/11/2026; the GPU waited 3.3 ms
+// from the start of the submission's replay). The sorted ranges are cut where no range overlaps the cut, so each slice
+// merges alone; offsets are summed in slice order after, so the regions are the serial merge's.
+#define SLICES 16
+#define SLICE_MIN 1024   // ranges a slice takes at least
+typedef struct { int from, to, n, cap; Reg *reg; uint64_t bytes, refused, inflight, base; } Slice;
+static Slice SL[SLICES];
+
+static void merge_slice(void *ctx, uint32_t k) {
+    (void)ctx;
+    Slice *s = &SL[k];
+    s->n = 0, s->bytes = s->refused = s->inflight = 0;
+    for (int i = s->from; i < s->to;) {
+        uint64_t lo = U.col.r[i].lo, hi = U.col.r[i].hi;
+        for (i++; i < s->to && U.col.r[i].lo <= hi; i++)
+            if (U.col.r[i].hi > hi) hi = U.col.r[i].hi;
+        VkMemSpan sp;
+        if (!vk_mem_resolve(lo, hi - lo, &sp) || sp.alloc || !sp.pool || sp.avail < hi - lo ||
+            (sp.cls != VK_MCLS_HOST_CACHED && sp.cls != VK_MCLS_HOST_UNC)) {
+            s->refused++;
+            continue;
+        }
+        if (wr_hits(lo, hi)) {
+            s->inflight++;
+            continue;
+        }
+        if (s->n == s->cap) s->reg = grow(s->reg, &s->cap, sizeof *s->reg);
+        s->reg[s->n++] = (Reg){lo, hi, s->bytes, UINT64_MAX};
+        s->bytes += (hi - lo + ALIGN - 1) & ~(uint64_t)(ALIGN - 1);
+    }
+}
+
+static void copy_slice(void *ctx, uint32_t k) {   // ctx: the arena's map; the slice's regions in U.reg from its base
+    uint8_t *map = ctx;
+    for (int i = (int)SL[k].base; i < (int)SL[k].base + SL[k].n; i++)
+        mem_copy_out(map + U.reg[i].off, U.reg[i].lo, U.reg[i].hi - U.reg[i].lo);
+}
+
+// Slices of U.col (sorted): cut only before a range that starts above every earlier range's end.
+static int slice_cut(void) {
+    static int par = -1;   // MKW_USNAP_PAR (default 1; 0: on the replay thread alone, as before, to measure)
+    if (par < 0) par = rt_knob("USNAP_PAR", "1");
+    int n = U.col.n, want = RT_KNOB_ON(par) ? tex_par_threads() * 2 : 1;
+    if (want > SLICES) want = SLICES;
+    if (want > n / SLICE_MIN) want = n / SLICE_MIN;
+    if (want < 1) want = 1;
+    int ns = 0, from = 0;
+    uint64_t top = 0;
+    for (int i = 0; i < n && ns < want - 1; i++) {
+        if (i - from >= n / want && U.col.r[i].lo >= top) SL[ns].from = from, SL[ns].to = i, ns++, from = i;
+        if (U.col.r[i].hi > top) top = U.col.r[i].hi;
+    }
+    SL[ns].from = from, SL[ns].to = n, ns++;
+    return ns;
+}
+
 void vk_usnap_begin(const uint64_t *handles, int n, uint64_t fence) {
     if (!U.mode) U.mode = rt_knob("UBO_SNAPSHOT", "1") + 1;   // stored +1: 0 is "not read yet"
     U.on = 0, U.fence = fence, U.gen++;
@@ -269,30 +329,25 @@ void vk_usnap_begin(const uint64_t *handles, int n, uint64_t fence) {
     U.col.n = 0;
     for (int i = 0; i < n; i++)
         if (handles[i]) usnap_collect(&U.col, nvn_op_first(handles[i]), 0);
+    simtrace("u1", fence, (uint64_t)U.col.n, 0);   // MKW_SIMTRACE: the submission's uniform ranges collected
     usnap_sort(&U.col);
     wr_prune();
+    simtrace("u2", fence, 0, 0);   // sorted
     // merge, keeping only what lies wholly in one imported pool and no GPU write in flight touches
+    int ns = slice_cut();
+    if (ns > 1) tex_par_for((uint32_t)ns, merge_slice, NULL);
+    else merge_slice(NULL, 0);
     U.nreg = 0;
     uint64_t total = 0;
-    for (int i = 0; i < U.col.n;) {
-        uint64_t lo = U.col.r[i].lo, hi = U.col.r[i].hi;
-        for (i++; i < U.col.n && U.col.r[i].lo <= hi; i++)
-            if (U.col.r[i].hi > hi) hi = U.col.r[i].hi;
-        VkMemSpan sp;
-        if (!vk_mem_resolve(lo, hi - lo, &sp) || sp.alloc || !sp.pool || sp.avail < hi - lo ||
-            (sp.cls != VK_MCLS_HOST_CACHED && sp.cls != VK_MCLS_HOST_UNC)) {
-            U.refused++;
-            continue;
-        }
-        if (wr_hits(lo, hi)) {
-            U.inflight++;
-            continue;
-        }
-        if (U.nreg == U.creg) U.reg = grow(U.reg, &U.creg, sizeof *U.reg);
-        U.reg[U.nreg++] = (Reg){lo, hi, total, UINT64_MAX};
-        total += (hi - lo + ALIGN - 1) & ~(uint64_t)(ALIGN - 1);
+    for (int k = 0; k < ns; k++) {
+        Slice *s = &SL[k];
+        while (U.nreg + s->n > U.creg) U.reg = grow(U.reg, &U.creg, sizeof *U.reg);
+        s->base = (uint64_t)U.nreg;
+        for (int i = 0; i < s->n; i++) U.reg[U.nreg + i] = s->reg[i], U.reg[U.nreg + i].off += total;
+        U.nreg += s->n, total += s->bytes, U.refused += s->refused, U.inflight += s->inflight;
     }
     uint64_t t_walk = kern_now_ns() - t0;
+    simtrace("u3", fence, (uint64_t)U.nreg, total);   // merged and resolved
     if (!U.nreg || !(U.arena = arena_get(total))) {
         usnap_take_free(take);
         return;
@@ -310,7 +365,11 @@ void vk_usnap_begin(const uint64_t *handles, int n, uint64_t fence) {
         U.chost = total * 2;
         if (!(U.host = malloc(U.chost))) rt_fatal("vk_usnap: out of memory");
     }
-    for (int i = 0; i < U.nreg; i++) {
+    if (!take && !U.host_on) {   // the bytes straight from guest memory: by slices, as merged
+        if (ns > 1) tex_par_for((uint32_t)ns, copy_slice, U.arena->map);
+        else copy_slice(U.arena->map, 0);
+    }
+    for (int i = 0; (take || U.host_on) && i < U.nreg; i++) {
         const void *src = (const void *)(uintptr_t)U.reg[i].lo;
         uint64_t n = U.reg[i].hi - U.reg[i].lo;
         const uint8_t *took = take ? usnap_take_bytes(take, U.reg[i].lo, U.reg[i].hi) : NULL;

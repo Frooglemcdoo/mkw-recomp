@@ -8,17 +8,26 @@ measurements and diagnostics, and what is off by default with the reason); the s
 
 ## 0.1.19
 
+**New languages: Vietnamese, Ukrainian, Indonesian, Arabic and Hindi in the game's own texts**, with the letters the
+game's fonts lack drawn into them (Arabic joined and right to left, Hindi one glyph per syllable). **DLSS on Linux.**
+**Faster split screen with NVIDIA on Linux** (4 players: 30.7 → ~24 ms a frame on an RTX 3090) and no more sky
+flicker in 3-4 players. **Photo mode fixed on 1.8.0.** Gaming Mode without a keyboard, F5 pause and a mute key.
+
 **Split screen: we need your help.** 2-4 player split screen is still below the console's frame rate on most PCs
 (#600, #641). After a week of measuring we have not found what holds it back: the replay of the game's graphics and
 the GPU still run one after the other instead of side by side. If you know Vulkan, GPU drivers or frame pacing, read
 #600 and the measurements under *For developers* below and tell us what you see. If you play split screen, post a
-`logs/mkw.log` of a 2-player race with this version, with your CPU and GPU, in #600. Thanks to @AngeloAscheri,
-@louisdibiasi, @v4l3r10, @joske, @amekkaoui, @dung997tb, @Xarishark, @Gag21, @andreknieriem, @HieiMaster23,
-@juniorsk88, @NicholasBly, @Melsinus, @andre98king, @devadobe11-pixel, @nullexxx and @devaxto.
+`logs/mkw.log` of a 2-player race with this version, with your CPU and GPU, in #600.
+
+Thanks to @AngeloAscheri, @louisdibiasi, @v4l3r10, @joske, @amekkaoui, @dung997tb, @Xarishark, @Gag21,
+@andreknieriem, @HieiMaster23, @juniorsk88, @NicholasBly, @Melsinus, @andre98king, @devadobe11-pixel, @nullexxx and
+@devaxto.
 
 ### Changes
 
 #### For players
+
+From pull requests:
 
 - **#948 by @andreknieriem: no more sky and distant scenery flicker in 3- and 4-player split screen.**
 - **#830 by @Xarishark: RecompLauncher Easy Setup.** If you had the game in the install folder, set it up again or use
@@ -53,21 +62,34 @@ the GPU still run one after the other instead of side by side. If you know Vulka
 - **#871 by @dung997tb: the README in Vietnamese.**
 - **#872 by @dung997tb: the missing Discord label in German.**
 - **#823 by @andre98king: Italian on/off and option names fixed.**
-- DLSS on Linux (#788, from @nullexxx's pull request): put `libnvidia-ngx-dlss.so` next to `mkw` by hand, as
+
+Ours:
+
+- **Vietnamese in the game's own texts**, with the ~100 letters the fonts lack composed from their own marks.
+- **Ukrainian in the game's own texts** (it was a menu language only), with ґ є і ї drawn into the fonts.
+- **Indonesian in the menus and in the game's texts.**
+- **Arabic in the menus and in the game's texts**, letters joined and lines right to left.
+- **Hindi in the menus and in the game's texts**, each syllable drawn as one glyph.
+- **19 menu, launcher and setup texts that showed in English are translated in 17 languages** (#792).
+- **DLSS on Linux** (#788, from @nullexxx's pull request): put `libnvidia-ngx-dlss.so` next to `mkw` by hand, as
   `docs/project/upscaling.md` shows (not downloaded for you yet); its Frame Generation is untested on Linux.
-  `MKW_HDR_FORCE=1` turns HDR on for Wayland when SDL says SDR.
-- The game's own texts in Vietnamese, Ukrainian, Indonesian, Arabic (right to left) and Hindi.
-- Split screen on NVIDIA under Linux: 4 players from 30.7 to ~24 ms a frame on an RTX 3090 (#641, #893), and the
-  replay on 5 threads on CPUs with 12 or more threads (#600).
-- 1.8.0: photo mode and the last pass are no longer cut (#515, #545, #687, #512).
-- DLSS keeps the picture's shape above 16:9 (#893).
-- Setup: works from a Linux folder with a space in its path (#904, #859, #898, #840); retries a damaged step (#434);
-  downloads trust the right certificates on Windows (#853); no console windows on Windows.
-- Controls: gyro with Steam Input (#882); Joy-Cons as two controllers (#814); a stuck button no longer leaves the
-  controls dead (#582); a camera key echoing the left stick is ignored (#52).
-- The menu says when the GPU's memory is full (#880); a `mkw.ini` key outside the settings says it is still read
-  (#637); the Logic rate row is gone (#817).
-- A wrong GPU check no longer hits RDNA and Polaris cards (#708, #815).
+- **`MKW_HDR_FORCE=1` turns HDR on in Wayland windows SDL reports as SDR** (#788).
+- **Faster split screen with NVIDIA on Linux**: 4 players from 30.7 to ~24 ms a frame on an RTX 3090 (#641, #893).
+- **Split screen: the replay records on 5 threads on CPUs with 12 or more threads** (#600).
+- **1.8.0: photo mode and the last pass are no longer cut** (#515, #545, #687, #512).
+- **DLSS keeps the picture's shape above 16:9** (#893).
+- **The setup works from a Linux folder with a space in its path** (#904, #859, #898, #840).
+- **The setup retries a damaged step with fewer jobs** (#434).
+- **Downloads trust the right certificates on Windows** (#853).
+- **No console windows on Windows** for the setup, mods and tools.
+- **Gyro works when Steam starts the game with Steam Input** (#882).
+- **Joy-Cons can be kept as two separate controllers** (#814).
+- **A stuck button no longer leaves the controls dead after the menu** (#582).
+- **A camera key that echoes the left stick is ignored** (#52).
+- **The menu says when the GPU's memory is full** (#880).
+- **A `mkw.ini` key outside the settings says it is still read** (#637).
+- **No Logic rate row**: above 60 Hz it ran the whole game fast (#817).
+- **Black textures on RDNA and Polaris cards fixed** (a GPU check meant for GFX9, #708, #815).
 
 #### For developers
 

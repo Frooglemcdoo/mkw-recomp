@@ -21,12 +21,12 @@ Usage: uv run tools/github/moderate_discussions.py discussion N | comment N | ba
 """
 
 import argparse
-import json
 import os
 import subprocess
 
 import classify
 import discuss
+import ghapi
 from moderate import MAINTAINERS, MARK, attached_logs
 
 FIELDS = """
@@ -72,13 +72,7 @@ class GitHub:
         self.apply = apply
 
     def query(self, q: str, **v: str | int) -> dict:
-        args = ["gh", "api", "graphql", "-f", f"query={q}"]
-        for k, val in v.items():
-            args += ["-F" if isinstance(val, int) else "-f", f"{k}={val}"]
-        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8")  # as moderate.py: gh writes UTF-8
-        if r.returncode:
-            raise SystemExit(f"gh api graphql: {r.stderr.strip() or r.stdout.strip()}")
-        return json.loads(r.stdout)["data"]
+        return ghapi.graphql(q, **v)
 
     def discussion(self, n: int) -> dict:
         return self.query(ONE % FIELDS, o=self.owner, r=self.name, n=n)["repository"]["discussion"]

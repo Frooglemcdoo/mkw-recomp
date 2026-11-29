@@ -99,7 +99,7 @@ void nvn_event_cpu_signal(volatile uint32_t *val);   // nvnEventSignal: nvn_qord
 int nvn_qorder_submit(const void *queue, const uint64_t *handles, int n, void **fe);
 void nvn_qorder_attach(void *fe, void *slot);
 void nvn_qorder_views(int views);   // replay: shadow-map runs, MKW_QUEUE_WAITS=auto
-uint8_t *nvn_stream_alloc(size_t n);                        // nvn_api_cmd.c: room for n bytes of ops, written there,
+uint8_t *nvn_stream_alloc(size_t n);                        // nvn_cmd_copies.c: room for n bytes of ops, written there,
 uint64_t nvn_stream_commit(uint8_t *ops, size_t n);         // then a replay-only recording of them
 typedef struct { uint64_t type, addr; } p_report_counter;  // OP_REPORT_COUNTER: NVNcounterType, NVNcounterData address
 typedef struct { uint64_t type; } p_reset_counter;         // OP_RESET_COUNTER

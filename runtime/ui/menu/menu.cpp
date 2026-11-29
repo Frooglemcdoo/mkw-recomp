@@ -46,6 +46,7 @@ void vk_queue_lock(void);
 void vk_queue_unlock(void);
 extern const char rt_port_version[];
 int rt_game_version(void);
+int vk_tmp_upscale_sizes(uint32_t *w, uint32_t *h, uint32_t *ow, uint32_t *oh, char *preset, int *dflt);   // gfx/vk/exec/vk_temporal.h
 }
 
 // ---- open state, any thread
@@ -517,9 +518,23 @@ static float perf_gb(float mb) { return mb < 0 ? -1 : mb / 1024; }
 // The picture lines: the window, the game image the present shows, the resolution the game renders at inside it (the
 // MKW_RESOLUTION applied at start, sdk/fs/romfs_res.c: the scene at those lines, 16:9), how the present scales the image to
 // the window (gfx_present.c, the last present) and the presentation mode in use.
+// With DLSS or FSR 3.1 running, one more line: the 3D size the upscaler took this frame (the game's dynamic
+// resolution moves it) and the picture it made.
 static void perf_picture(const MenuTarget *t, const ImVec4 &c) {
-    enum { N = 5 };
+    enum { N = 6 };
     char v[N][64];
+    uint32_t uw, uh, uow, uoh;
+    char preset, engine[32];
+    int dflt = 0;
+    int up = vk_tmp_upscale_sizes(&uw, &uh, &uow, &uoh, &preset, &dflt);
+    int n = up ? N : N - 1;
+    // DLSS with the model the game asks for: "DLSS M (requested)" as set, "DLSS K (default)" for NVIDIA's default (the
+    // model its SDK names for the mode). Either is the request: a driver override (NVIDIA app, Profile Inspector)
+    // swaps the model unseen, and NGX has no query for the one in use; NVIDIA's DLSS indicator shows that one.
+    if (up == 1 && preset)
+        snprintf(engine, sizeof engine, "DLSS %c (%s)", preset, menu_text(dflt ? UI_MENU_OV_DEFAULT : UI_MENU_OV_REQUESTED));
+    else snprintf(engine, sizeof engine, "%s", up == 1 ? "DLSS" : "FSR 3.1");
+    if (up) snprintf(v[5], sizeof v[5], menu_text(UI_MENU_OV_FMT_UPSCALE), engine, uw, uh, uow, uoh);
     snprintf(v[0], sizeof v[0], menu_text(UI_MENU_OV_FMT_SIZE), t->width, t->height);
     snprintf(v[1], sizeof v[1], menu_text(UI_MENU_OV_FMT_SIZE), (unsigned)t->image_w, (unsigned)t->image_h);
     int lines = romfs_resolution_lines();
@@ -534,13 +549,13 @@ static void perf_picture(const MenuTarget *t, const ImVec4 &c) {
     const char *pm = settings_present_name(gfx_window_present_mode());
     snprintf(v[4], sizeof v[4], "%s", pm ? pm : menu_text(UI_MENU_OV_NONE));
     static const UiTextId labels[N] = {UI_MENU_OV_WINDOW, UI_MENU_OV_OUTPUT, UI_MENU_OV_INTERNAL, UI_MENU_OV_SCALING,
-                                       UI_MENU_OV_PRESENT};
+                                       UI_MENU_OV_PRESENT, UI_MENU_OV_UPSCALER};
     if (!ImGui::BeginTable("##perfp", 2, ImGuiTableFlags_SizingFixedFit)) return;
     float vw = 0;
-    for (auto &s : v) vw = fmaxf(vw, ImGui::CalcTextSize(s).x);
+    for (int i = 0; i < n; i++) vw = fmaxf(vw, ImGui::CalcTextSize(v[i]).x);
     ImGui::TableSetupColumn("##p0", ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn("##p1", ImGuiTableColumnFlags_WidthFixed, vw);
-    for (int i = 0; i < N; i++) {
+    for (int i = 0; i < n; i++) {
         perf_label(labels[i], c);
         ImGui::TableNextColumn();
         perf_right(v[i], false);
@@ -609,6 +624,25 @@ static void perf_full_draw(const MenuTarget *t, float scale) {
     ImGuiWindow *win = ImGui::GetCurrentWindow();
     float max_x = win->DC.CursorMaxPos.x;
     ImGui::PlotLines("##ft", s.frame_ms, PERF_HISTORY, 0, nullptr, 0, top, ImVec2(-FLT_MIN, 48 * scale));
+    // With an AI upscaler: the 3D height it took as a share of its picture's, one sample a drawn overlay frame (the
+    // game's dynamic resolution steps it down under load), scaled from 0 to 100 %.
+    {
+        static float pct[PERF_HISTORY];
+        static int at, seen;
+        uint32_t uw, uh, uow, uoh;
+        char preset;
+        if (vk_tmp_upscale_sizes(&uw, &uh, &uow, &uoh, &preset, nullptr) && uoh) {
+            pct[at] = 100.f * (float)uh / (float)uoh, at = (at + 1) % PERF_HISTORY;
+            if (seen < PERF_HISTORY) seen++;
+        } else {
+            seen = 0;
+        }
+        if (seen) {
+            char lbl[32];
+            snprintf(lbl, sizeof lbl, menu_text(UI_MENU_OV_FMT_3D_PCT), pct[(at + PERF_HISTORY - 1) % PERF_HISTORY]);
+            ImGui::PlotLines("##up", pct, PERF_HISTORY, at, lbl, 0, 100, ImVec2(-FLT_MIN, 32 * scale));
+        }
+    }
     win->DC.CursorMaxPos.x = max_x;
     // per frame, averaged over the last half second; the labels' column stretches, so the numbers end at the panel's
     // right edge, and the table still asks for no more than its widest label and number

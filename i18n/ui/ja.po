@@ -2122,6 +2122,26 @@ msgctxt "UI_MENU_OV_SCALE_BILINEAR"
 msgid "bilinear"
 msgstr "バイリニア"
 
+msgctxt "UI_MENU_OV_UPSCALER"
+msgid "AI upscaling"
+msgstr "AIアップスケーリング"
+
+msgctxt "UI_MENU_OV_FMT_UPSCALE"
+msgid "%s %ux%u -> %ux%u"
+msgstr "%s %ux%u -> %ux%u"
+
+msgctxt "UI_MENU_OV_FMT_3D_PCT"
+msgid "3D %.0f%%"
+msgstr "3D %.0f%%"
+
+msgctxt "UI_MENU_OV_DEFAULT"
+msgid "default"
+msgstr "初期値"
+
+msgctxt "UI_MENU_OV_REQUESTED"
+msgid "requested"
+msgstr "要求"
+
 msgctxt "UI_LAUNCH_SUBTITLE"
 msgid "Static recompilation for PC"
 msgstr "PC向け静的リコンパイル"

@@ -2240,6 +2240,26 @@ msgctxt "UI_MENU_OV_SCALE_BILINEAR"
 msgid "bilinear"
 msgstr "bilinear"
 
+msgctxt "UI_MENU_OV_UPSCALER"
+msgid "AI upscaling"
+msgstr "Upscaling por IA"
+
+msgctxt "UI_MENU_OV_FMT_UPSCALE"
+msgid "%s %ux%u -> %ux%u"
+msgstr "%s %ux%u -> %ux%u"
+
+msgctxt "UI_MENU_OV_FMT_3D_PCT"
+msgid "3D %.0f%%"
+msgstr "3D %.0f%%"
+
+msgctxt "UI_MENU_OV_DEFAULT"
+msgid "default"
+msgstr "padrão"
+
+msgctxt "UI_MENU_OV_REQUESTED"
+msgid "requested"
+msgstr "solicitado"
+
 msgctxt "UI_LAUNCH_SUBTITLE"
 msgid "Static recompilation for PC"
 msgstr "Recompilação estática para PC"

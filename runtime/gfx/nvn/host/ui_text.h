@@ -219,6 +219,11 @@ typedef enum {
     UI_MENU_OV_FMT_SIZE,      // "%ux%u"
     UI_MENU_OV_FMT_FSR,       // "AMD FSR 1, sharpness %d%%"
     UI_MENU_OV_SCALE_NONE, UI_MENU_OV_SCALE_BILINEAR,
+    UI_MENU_OV_UPSCALER,      // the overlay's row of the AI upscaler (DLSS, FSR 3.1)
+    UI_MENU_OV_FMT_UPSCALE,   // "%s %ux%u -> %ux%u": engine, the 3D size it took, its picture
+    UI_MENU_OV_FMT_3D_PCT,    // "3D %.0f%%": over the graph of the 3D height as a share of the picture's
+    UI_MENU_OV_DEFAULT,       // "default": after the DLSS model NVIDIA's default picks
+    UI_MENU_OV_REQUESTED,     // "requested": after the DLSS model the game asks for (a driver override may differ)
 
     // Start screen (ui/launcher/launcher.cpp)
     UI_LAUNCH_SUBTITLE, UI_LAUNCH_PLAY, UI_LAUNCH_SETTINGS, UI_LAUNCH_FILES, UI_LAUNCH_QUIT, UI_LAUNCH_BACK,

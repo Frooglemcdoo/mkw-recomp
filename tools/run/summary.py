@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 
 import logread  # noqa: E402  the end, last frame, phases and race start, as run.py summary reads them
+import report  # noqa: E402
 
 PERF = re.compile(r"perf: frame (\d+): interval avg ([\d.]+) ms max ([\d.]+) ms.*?(?:world (-?[\d.]+) s)?$")
 VRAM = re.compile(r"mem: vram frame (\d+): vma \d+ blocks (\d+) MiB.*heap1 (\d+)/(\d+) MiB")
@@ -27,8 +28,7 @@ SLOW = 0.98  # game seconds per real second below which the game runs in slow mo
 FAIL = re.compile(r"\[host\] ((?:[\w ]+: )+)(.*?(?:[a-z] failed|not implemented|cannot \w+|over MKW_\w+|device lost|another format.*rewritten))")
 
 
-def pct(xs: list[float], q: float) -> float:
-    return sorted(xs)[min(len(xs) - 1, int(q * len(xs)))]
+pct = report.pct   # the same rank rule as run.py summary's
 
 
 def frames(label: str, xs: list[tuple[float, float]]) -> str:

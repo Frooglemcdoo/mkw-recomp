@@ -260,6 +260,7 @@ void vram_log(uint64_t frame) {
            (unsigned long long)t.cls_n[3], t.cls_bytes[3] / M, (unsigned long long)t.idle_n[0], t.idle_bytes[0] / M,
            (unsigned long long)t.idle_n[1], t.idle_bytes[1] / M, (unsigned long long)t.idle_n[2], t.idle_bytes[2] / M,
            (unsigned long long)t.gpu_target_n, t.gpu_target_bytes / M, (long long)failed, (long long)failed_rt);
+    vk_tex_dup_log();
 }
 
 // MKW_MEMORY and the knobs of every part of the memory layer, once the device class is known.

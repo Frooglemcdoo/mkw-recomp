@@ -442,6 +442,7 @@ void vk_tex_pool_start(void) {
 // All images are gone and the device is idle. A pool must be destroyed before VMA's allocator; its creator may
 // still be allocating the minimum blocks when a short probe shuts down, so join it before taking the pool away.
 void vk_tex_pool_stop(void) {
+    vk_tex_dup_log();   // MKW_TEX_DUP once more at the end: a replay presents too few frames for the vram line
     if (tex_pool_thread) {
         plat_thread_join(tex_pool_thread);
         tex_pool_thread = NULL;

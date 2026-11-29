@@ -395,6 +395,7 @@ static const CfgRow rows[] = {
     K("SPARSE_IMAGES"),
     K("SPARSE_MIB"),
     K("SPARSE_NO_BUFFER"),
+    K("SPARSE_SYSMEM"),
     K("SPIN"),
     K("SPIN_HANDOFF_US"),
     K("STEAM_X11"),

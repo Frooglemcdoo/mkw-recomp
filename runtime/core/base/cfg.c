@@ -371,6 +371,7 @@ static const CfgRow rows[] = {
     K("USNAP_SPLIT"),
     K("VK_NO_FLOAT64"),
     K("VK_RECORDER"),
+    K("VK_RT_RESERVE"),
     K("VK_SSBO_ALIGN"),
     K("VK_SUBGROUP"),
     K("VK_TEX_POOL_MIN"),

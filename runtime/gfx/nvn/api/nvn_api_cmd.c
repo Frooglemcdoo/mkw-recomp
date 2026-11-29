@@ -182,6 +182,11 @@ typedef struct { uintptr_t lo, hi; uint8_t *copy; } cmd_copy;
 typedef struct { cmd_copy *v; uint32_t n, cap; } copy_bucket;
 static PlatMutex copy_lock = PLAT_MUTEX_INIT;    // guards the two maps, the counters and every prefix
 static nvn_hmap copy_pages = {.klen = 8};   // page -> copy_bucket
+// Copies recorded without control memory, by their command memory position instead (released when the game adds that
+// command memory again; their own index, so another buffer sharing that memory keeps its handles): the 1.8.0 buffer
+// recorded each frame with no control memory left its copy live forever, 1-2 MiB a frame at 3940x2216 (wcap3, wcap4:
+// 3 745 copies, 2.5 GB by frame 3 600; #961 #967 #467).
+static nvn_hmap cmd_pages = {.klen = 8};
 static nvn_hmap copy_live = {.klen = 8};    // handle -> copy_prefix of a live copy
 static uint64_t ncopies, copy_bytes, copies_made, nsubmits;
 // Asynchronous replay: copies released by the game, and per-submission clones, that a queued submission still reads.
@@ -276,6 +281,27 @@ int nvn_handle_live(uint64_t handle) {
     return live;
 }
 
+// MKW_PRIV_LOG (perf.c): what the recordings hold in the C heap, live copies, released ones a queued submission still
+// reads (zombies, clones included) and texture pins (#961's leak grew the C heaps ~2 MB a frame, wcap2)
+static uint64_t n_clones;   // (defined with the clones, below)
+static uint64_t n_noctl, noctl_bytes;   // copies with neither control nor command memory to key them: never released
+size_t nvn_cmd_census(char *out, size_t cap) {
+    plat_mutex_lock_shared(&copy_lock);
+    uint64_t zb = 0, n = ncopies, b = copy_bytes, nz = nzombies, made = copies_made, nn = n_noctl, nb = noctl_bytes;
+    for (uint32_t i = 0; i < nzombies; i++) zb += zombies[i]->bytes;
+    plat_mutex_unlock_shared(&copy_lock);
+    plat_mutex_lock_shared(&pin_lock);
+    uint64_t np = pins.n;
+    plat_mutex_unlock_shared(&pin_lock);
+    int k = snprintf(out, cap, "recording copies %llu live %.1f MiB (%llu made), released and still read %llu %.1f MiB, "
+                     "clones made %llu, texture pins %llu (%.1f MiB), made with no memory to release them by %llu %.1f MiB",
+                     (unsigned long long)n, b / 1048576.0,
+                     (unsigned long long)made, (unsigned long long)nz, zb / 1048576.0,
+                     (unsigned long long)__atomic_load_n(&n_clones, __ATOMIC_RELAXED), (unsigned long long)np,
+                     np * sizeof(tex_t) / 1048576.0, (unsigned long long)nn, nb / 1048576.0);
+    return k > 0 ? (size_t)k : 0;
+}
+
 // A copy being submitted (live or a clone; nvn_qorder.c): its size is in its prefix, read without copy_lock because
 // nothing frees or changes it while its submission is in use.
 uint64_t nvn_copy_size(uint64_t handle) { return ((const copy_prefix *)(uintptr_t)handle - 1)->bytes; }
@@ -323,17 +349,18 @@ static uint8_t *flatten_recording(const uint8_t *p, size_t n) {
     return out + sizeof(copy_prefix);
 }
 
-static void copy_add(uintptr_t lo, uintptr_t hi, uint8_t *copy) {
+static void copy_add(nvn_hmap *pages, uintptr_t lo, uintptr_t hi, uint8_t *copy) {
     copy_prefix *pf = (copy_prefix *)copy - 1;
     uint64_t handle = (uintptr_t)copy;
     uintptr_t page = lo >> COPY_PAGE_SHIFT;
     plat_mutex_lock(&copy_lock);
+    if (hi <= lo) n_noctl++, noctl_bytes += pf->bytes;
     pf->made_at = nsubmits;
-    copy_bucket *b = nvn_hm_get(&copy_pages, &page);
+    copy_bucket *b = nvn_hm_get(pages, &page);
     if (!b) {
         b = calloc(1, sizeof *b);
         if (!b) rt_fatal("nvn: command copy index");
-        nvn_hm_put(&copy_pages, &page, b);
+        nvn_hm_put(pages, &page, b);
     }
     if (b->n == b->cap) {
         b->cap = b->cap ? b->cap * 2 : 8;
@@ -350,14 +377,15 @@ static void copy_add(uintptr_t lo, uintptr_t hi, uint8_t *copy) {
     plat_mutex_unlock(&copy_lock);
 }
 
-// Adding control memory again retires every recording copy made in it (the driver's handle lived there).
-static void release_copies(uintptr_t lo, uintptr_t hi) {
+// Adding control memory again retires every recording copy made in it (the driver's handle lived there); adding command
+// memory again, the copies of cmd_pages recorded in it.
+static void release_copies(nvn_hmap *pages, uintptr_t lo, uintptr_t hi) {
     if (hi <= lo) return;
     uint64_t replayed = gfx_replayed_submits();
     plat_mutex_lock(&copy_lock);
     if (nzombies) zombie_sweep(replayed);
     for (uintptr_t pg = lo >> COPY_PAGE_SHIFT; pg <= (hi - 1) >> COPY_PAGE_SHIFT; pg++) {
-        copy_bucket *b = nvn_hm_get(&copy_pages, &pg);
+        copy_bucket *b = nvn_hm_get(pages, &pg);
         if (!b) continue;
         for (uint32_t i = 0; i < b->n;) {
             cmd_copy *k = &b->v[i];
@@ -373,7 +401,7 @@ static void release_copies(uintptr_t lo, uintptr_t hi) {
             b->v[i] = b->v[--b->n];
         }
         if (!b->n) {
-            nvn_hm_del(&copy_pages, &pg);
+            nvn_hm_del(pages, &pg);
             free(b->v);
             free(b);
         }
@@ -419,8 +447,9 @@ NVN_API(nvnCommandBufferSetControlMemoryCallbackEnabled) { cb_set_disabled(cmd_o
 NVN_API(nvnCommandBufferAddCommandMemory) {
     cmd_t *o = cmd_of(c);
     const pool_t *p = arg_p(c, 1);
-    o->cmd_base = (uintptr_t)(p ? p->mem : NULL) + (uintptr_t)arg_x(c, 2);
+    o->cmd_base = p && p->mem ? (uintptr_t)p->mem + (uintptr_t)arg_x(c, 2) : 0;   // 0: no address to key copies by
     o->game_size = arg_x(c, 3);
+    if (o->cmd_base) release_copies(&cmd_pages, o->cmd_base, o->cmd_base + o->game_size);
     o->cmd_used = 0;
     o->hw_used = 0;
 }
@@ -430,7 +459,7 @@ NVN_API(nvnCommandBufferAddControlMemory) {
     cmd_t *o = cmd_of(c);
     void *m = arg_p(c, 1);
     size_t n = arg_x(c, 2);
-    release_copies((uintptr_t)m, (uintptr_t)m + n);
+    release_copies(&copy_pages, (uintptr_t)m, (uintptr_t)m + n);
     o->ctl = m;
     o->ctl_size = n;
     o->ctl_used = 0;
@@ -473,8 +502,12 @@ NVN_API(nvnCommandBufferEndRecording) {
     // Finalizing the recorder does not retire its handle; only reusing the control memory it was recorded in does.
     uintptr_t lo = (uintptr_t)o->ctl + (o->ctl_used < o->ctl_size ? o->ctl_used : 0);
     uintptr_t hi = o->ctl ? lo + 1 : 0;
+    nvn_hmap *pages = &copy_pages;
+    if (!o->ctl && o->cmd_base) {   // no control memory: keyed where the recording began in the command memory
+        lo = o->cmd_base + (o->hw_start < o->game_size ? o->hw_start : 0), hi = lo + 1, pages = &cmd_pages;
+    }
     o->ctl_used += CTL_PER_RECORDING;
-    copy_add(lo, hi, copy);
+    copy_add(pages, lo, hi, copy);
     nvn_rc_end(o, copy);
     if (seqwatch_probe()) {   // MKW_PROBE: the recording's draws and end time, against its submit
         int draws = 0;

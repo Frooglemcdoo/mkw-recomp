@@ -509,6 +509,10 @@ void plat_mem_info(float *used_mb, float *total_mb, float *proc_mb);
 // This process's memory in bytes: resident (the working set) and private (Windows: committed private bytes; Linux: the
 // resident anonymous pages). 0 when unknown.
 void plat_process_memory(uint64_t *resident, uint64_t *private_bytes);
+// The system's commit charge and limit in MiB (Windows: RAM plus page files, past which every commit fails even with
+// RAM free; #467, ~20 GB and no page file: "memory: commit ... failed" with 9 GB private. Linux: Committed_AS and
+// CommitLimit, enforced only in strict overcommit). 0 when unknown.
+void plat_commit_info(uint64_t *used_mib, uint64_t *limit_mib);
 // Hands the C heap's free pages back to the system after a large release of small blocks.
 void plat_heap_trim(void);
 // The C heap in bytes: in use, free inside it, and what it has mapped (all arenas); 0 when unknown (Windows).

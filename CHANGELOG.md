@@ -59,6 +59,10 @@ Ours:
 - Shared helpers for the tools (one GitHub API helper, one log reader, one file hash) and a pre-commit that refuses
   rewrites of them; the issue bot gives a discussion read as a bug report the issue forms and leaves it open (#944).
 
+### Tested
+
+- (from the packages, after `prep_check.py --draft` on Linux and Windows)
+
 ## 0.1.19
 
 **New languages: Vietnamese, Ukrainian, Indonesian, Arabic and Hindi in the game's own texts**, with the letters the

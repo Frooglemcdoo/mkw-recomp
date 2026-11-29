@@ -346,7 +346,6 @@ static const CfgRow rows[] = {
     K("MIRROR_GAP"),
     K("NGX_LOG"),
     K("ONE_PER_CORE"),
-    K("OUTPUT_CAP"),
     K("PERF_SLOW_MS"),
     K("PHASE_LOCK"),
     K("PIPELINE_CACHE"),

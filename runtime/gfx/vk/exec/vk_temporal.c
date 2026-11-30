@@ -1052,11 +1052,14 @@ static struct {
     int on;                      // this frame: R.big stands in for src
     VkImage src;                 // the game's screen target
     uint32_t sw, sh;             // its size
-    uint32_t ow, oh;             // the game output's size, as the last present showed it
+    uint32_t ow, oh;             // the game output's size, as the last present showed it (its crop)
+    uint32_t tw, th;             // the output texture's size: 1.8.0's is taller than the crop (patches.c output_size)
     uint64_t swaps, frames;
 } RT;
 
-void vk_tmp_present_size(uint32_t w, uint32_t h) { RT.ow = w, RT.oh = h; }
+void vk_tmp_present_size(uint32_t w, uint32_t h, uint32_t tw, uint32_t th) {
+    RT.ow = w, RT.oh = h, RT.tw = tw, RT.th = th;
+}
 
 int vk_tmp_target(VkExecTarget *t) {
     if (!RT.on || !t->image || t->image != RT.src) return 0;
@@ -1173,7 +1176,7 @@ int vk_tmp_hl_redo_begin(VkExec *ex) {
                         t->blocks, t->level, (void *)HL.dst, (void *)RT.src, HL.snap.w, HL.snap.h);
     }
     if (!t->image || t->image == HL.dst || t->image == RT.src || ex->pass_ncolor != 1 || ex->depth.image ||
-        t->width != RT.ow || t->height != RT.oh || t->layers != 1 || t->samples > 1 || t->is3d || t->blocks ||
+        t->width != RT.tw || t->height != RT.th || t->layers != 1 || t->samples > 1 || t->is3d || t->blocks ||
         t->level || !(t->aspect & VK_IMAGE_ASPECT_COLOR_BIT))
         return 0;
     VkFormat imf = t->img ? t->img->format : t->format;

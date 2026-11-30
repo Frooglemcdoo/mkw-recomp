@@ -546,6 +546,7 @@ static struct {
     Img pre;                     // the tonemapped scene before SMAA (the SMAA blend's tex slot 0)
     VkImage smaa_out;            // the SMAA blend's target: what the game's upscale dispatch reads
     uint64_t upscale_frame;      // the last frame with the game's upscale dispatch
+    uint32_t up_w, up_h;         // its whole output image (all the split-screen views' quadrants)
     int done;                    // the upscaler ran this frame
     uint64_t frame;              // the game frame being recorded (presents so far)
     // jitter: decided at the present before the frame
@@ -756,6 +757,11 @@ int vk_tmp_draw(VkExec *ex, const GfxShader *vs, const GfxShader *fs) {
     // follows (vk_tmp_dispatch); else the blend writes the screen target and the upscaler goes here
     if (!T.upscale_frame && romfs_resolution_scene_permille() < 1000) T.upscale_frame = T.frame;   // the likely path
     if (T.upscale_frame && T.frame - T.upscale_frame < 30) return 1;
+    // a target of one split-screen view's size (split_target, against the game's last upscale output) is not the
+    // screen: in the 3P/4P race load (no dispatch for 30 frames) its 640x360 retargeted to the 1920x1080 window was
+    // out of the 1281x721 Quality feature's range, and NGX refused it (bad00005 twice per load, #949 logs)
+    Img whole = {.w = T.up_w, .h = T.up_h};
+    if (T.up_w && split_target(&pre, &whole)) return 1;
     Img out = {ex->color[0].image, ex->color[0].format, VK_IMAGE_ASPECT_COLOR_BIT,
                ex->color[0].img ? ex->color[0].img->usage : 0, ex->color[0].width, ex->color[0].height, NULL};
     return run_upscaler(ex, &pre, &out, 0, 1) ? 0 : 1;
@@ -804,7 +810,7 @@ int vk_tmp_dispatch(VkExec *ex, const GfxShader *cs) {
     if (!img_of(ex, ex->tex[NVN_STAGE_CS][0], &in) || in.image != T.smaa_out) return 0;
     T.smaa_out = VK_NULL_HANDLE;
     if (!img_of(ex, ex->img[NVN_STAGE_CS][1], &out) || out.w <= in.w || out.h <= in.h) return 0;
-    T.upscale_frame = T.frame;
+    T.upscale_frame = T.frame, T.up_w = out.w, T.up_h = out.h;
     int split = T.engine == VK_TMP_DLSS && split_views < 4 && split_target(&in, &out);
     if (T.done && !split) return plain_scale(ex, &in, &out);   // the blend took it before the dispatch was known
     if (T.engine == VK_TMP_OFF) return plain_scale(ex, &in, &out);

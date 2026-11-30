@@ -310,9 +310,13 @@ static int dir_test(const WheelState *w, int racing, uint64_t now) {
                    moved > 0 ? "right" : "left", D.sign, was && was != D.sign ? " (not the measured one: a driver setting?)" : "");
         } else {
             rt_log("input: wheel force direction: the push turned it %.1f degrees (held, or the window not in front?), %s",
-                   moved, !D.known ? "no steering forces yet, trying again in 5 s"
+                   moved, !D.known ? (D.test_tries < 3 ? "no steering forces yet (MKW_WHEEL_FFB_INVERT picks one), "
+                                      "trying again in 5 s" : "no steering forces yet (MKW_WHEEL_FFB_INVERT picks one), "
+                                      "trying again in 30 s")
                    : D.test_tries < 3 ? "trying again in 5 s" : "keeping the measured sign");
-            D.test_next = now + 5000000000ull;
+            // an unknown wheel keeps trying, but after three misses only every 30 s: a push every 5 s in the menus
+            // forever bothers a player who holds the wheel
+            D.test_next = now + (D.test_tries < 3 ? 5000000000ull : 30000000000ull);
         }
         return 0;
     }
@@ -378,7 +382,9 @@ static void drive(int player) {
     WheelForces fo = wheel_road_forces(&r, w.steer, S.spring, S.damper, S.road, S.bumps, S.air);
     float constant = fo.constant + wheel_soft_lock(w.angle, (float)wheel_lock_degrees()) * S.softlock;
     constant = wheel_min_force(wheel_clamp(constant, -1, 1) * S.master, S.min);
-    constant *= (float)D.sign;   // 0 while the direction is not known: no push that could go the wrong way
+    // 0 while the direction is not known: no push that could go the wrong way, unless the menu's invert picks one
+    // (a wheel whose test never succeeds would otherwise have no steering force at all)
+    constant *= (float)(D.sign ? D.sign : S.invert ? 1 : 0);
     if (S.invert) constant = -constant;   // the menu's override, over the tested sign
 
     send(FX_SPRING, fo.spring * S.master, 0, now);

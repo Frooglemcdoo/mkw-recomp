@@ -96,6 +96,10 @@ Ours:
   `MKW_SUBMIT_CATCHUP` are known `mkw.ini` keys.
 - **#991 by @dependabot: fonttools bumped to 4.69.1.**
 
+### Tested
+
+- (from the packages, after `prep_check.py --draft` on Linux and Windows)
+
 ## 0.1.20
 
 **The memory leak of 0.1.19 is fixed**: with game 1.8.0 at `resolution = 1440`, Windows ran out of memory after

@@ -406,6 +406,7 @@ static const CfgRow rows[] = {
     K("SPIN"),
     K("SPIN_HANDOFF_US"),
     K("STEAM_X11"),
+    K("SUBMIT_CATCHUP"),
     K("SWKBD_ANSWER"),
     K("SWKBD_TEST"),
     K("TEMPORAL_DEBUG"),

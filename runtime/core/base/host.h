@@ -184,6 +184,9 @@ void mem_thaw(uint64_t a, uint64_t n);                     // makes the frozen r
                                                            // commits the range first (mem_commit_range)
 void mem_io_begin(uint64_t a, uint64_t n);                 // mem_thaw, and until mem_io_end no page of the range is swapped
 void mem_io_end(uint64_t a, uint64_t n);                   // for the GPU's (mem_share): around a kernel write into it
+void mem_io_read(uint64_t a, uint64_t n);                  // before a kernel read of guest memory (file write, socket
+                                                           // send): commits [a, a+n) and touches its trapped pages, so
+                                                           // a watch or trap is resolved as by a read of the game's
 struct PlatShared;
 int mem_share(uint64_t lo, uint64_t hi, const struct PlatShared *s, uint64_t off);
                                                            // the pages [lo, hi) (watched, all read-write) become s's at

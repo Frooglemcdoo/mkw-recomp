@@ -390,6 +390,7 @@ static const CfgRow rows[] = {
     K("REG_QUEUED"),
     K("REPLAY_CHECK"),
     K("REPLAY_PAR"),
+    K("REPLAY_PAR_DRAW_TIMES"),
     K("RESOLVE_CHECK"),
     K("ROMFS"),
     K("ROMFS_MODS"),

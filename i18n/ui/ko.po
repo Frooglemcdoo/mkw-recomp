@@ -1136,6 +1136,16 @@ msgstr ""
 "참고: Guide 버튼을 사용하는 경우 Steam의 'Guide button focuses Steam'(설정 -> 컨트롤러 -> 고급 설정)을 "
 "끄세요.\n\nWindows에서는 'Allow your controller to open Game Bar'(설정 -> 게임 -> Game Bar)도 끄세요."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "터치패드로 메뉴 열기"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr "켜짐: DualShock 4 또는 DualSense의 터치패드를 누르면 이 메뉴가 열리거나 닫힙니다. 꺼짐: 터치패드는 아무 동작도 하지 않습니다."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "레이싱 휠"

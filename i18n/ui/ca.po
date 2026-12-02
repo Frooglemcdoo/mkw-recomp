@@ -1209,6 +1209,18 @@ msgstr ""
 "Comandament -> Paràmetres avançats).\n\nAl Windows, desactiva també 'Allow your controller to "
 "open Game Bar' (Paràmetres -> Jocs -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "El touchpad obre el menú"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Activat: prémer el touchpad d'un DualShock 4 o DualSense obre o tanca aquest menú. Desactivat: el "
+"touchpad no fa res."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Volant de cursa"

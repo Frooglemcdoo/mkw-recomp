@@ -1214,6 +1214,18 @@ msgstr ""
 "(Instellingen -> Controller -> Geavanceerde instellingen).\n\nSchakel onder Windows ook 'Allow "
 "your controller to open Game Bar' uit (Instellingen -> Gamen -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Touchpad opent het menu"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Aan: op het touchpad van een DualShock 4 of DualSense drukken opent of sluit dit menu. Uit: het "
+"touchpad doet niets."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Racestuur"

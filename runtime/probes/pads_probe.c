@@ -5,6 +5,7 @@
 // changes it. Gamepads connected to the machine come first and only shift the players checked.
 // Steam Input (#882): a fifth virtual gamepad with a DualSense's ids and a gyro, listed in SDL_GAMECONTROLLER_IGNORE_DEVICES
 // as Steam does, is no player's, and its motion feeds player 1, whose gamepad has none.
+// The touchpad's menu toggle follows MKW_MENU_TOUCHPAD (discussion #1039).
 #include <SDL3/SDL.h>
 #include <math.h>
 #include <stdint.h>
@@ -13,6 +14,7 @@
 #include "cfg.h"
 #include "host.h"
 #include "input.h"
+#include "menu.h"
 #include "platform/platform.h"
 
 static int failures;
@@ -159,6 +161,22 @@ int probe_pads(void) {
         CHECK(b != 0, "after the release the same button works again");
         SDL_SetJoystickVirtualButton(vj[0], SDL_GAMEPAD_BUTTON_SOUTH, false);
         SDL_UpdateJoysticks();
+        input_poll(&b, &x[0], &x[1], &x[2], &x[3]);
+        // The touchpad (DualShock 4, DualSense) opens and closes the menu unless MKW_MENU_TOUCHPAD=0 (discussion #1039)
+        const char *mode[] = {"0", "1", "1"};
+        int want[] = {0, 1, 0};
+        for (int t = 0; t < 3; t++) {
+            plat_setenv("MKW_MENU_TOUCHPAD", mode[t]);
+            SDL_SetJoystickVirtualButton(vj[0], SDL_GAMEPAD_BUTTON_TOUCHPAD, true);
+            SDL_UpdateJoysticks();
+            input_poll(&b, &x[0], &x[1], &x[2], &x[3]);
+            SDL_SetJoystickVirtualButton(vj[0], SDL_GAMEPAD_BUTTON_TOUCHPAD, false);
+            SDL_UpdateJoysticks();
+            input_poll(&b, &x[0], &x[1], &x[2], &x[3]);
+            CHECK(menu_is_open() == want[t], "MKW_MENU_TOUCHPAD=%s: a touchpad press leaves the menu %s", mode[t],
+                  want[t] ? "open" : "closed");
+        }
+        plat_setenv("MKW_MENU_TOUCHPAD", "1");
     }
     steam_hidden_check(base);
     plat_setenv("MKW_PAD_P2", "1");

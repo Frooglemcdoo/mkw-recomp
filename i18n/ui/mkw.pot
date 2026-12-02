@@ -1058,6 +1058,14 @@ msgid ""
 "Bar)."
 msgstr ""
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr ""
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid "On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the touchpad does nothing."
+msgstr ""
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr ""

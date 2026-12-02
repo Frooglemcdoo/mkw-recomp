@@ -1219,6 +1219,18 @@ msgstr ""
 "-> Manette -> Paramètres avancés).\n\nSous Windows, désactivez aussi « Allow your controller to "
 "open Game Bar » (Paramètres -> Jeux -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Le pavé tactile ouvre le menu"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Activé : appuyer sur le pavé tactile d'une DualShock 4 ou d'une DualSense ouvre ou ferme ce menu. "
+"Désactivé : le pavé tactile ne fait rien."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Volant de course"

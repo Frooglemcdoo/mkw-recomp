@@ -1206,6 +1206,18 @@ msgstr ""
 "Controller -> Pengaturan Lanjutan).\n\nDi Windows, matikan juga 'Allow your controller to open "
 "Game Bar' (Pengaturan -> Gaming -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Touchpad membuka menu"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Aktif: menekan touchpad DualShock 4 atau DualSense membuka atau menutup menu ini. Mati: touchpad "
+"tidak melakukan apa pun."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Setir balap"

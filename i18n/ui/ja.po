@@ -1114,6 +1114,16 @@ msgstr ""
 "詳細設定)をオフにしてください。\n\nWindows では 'Allow your controller to open Game Bar'(設定 -> ゲーム -> Game "
 "Bar)もオフにしてください。"
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "タッチパッドでメニューを開く"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr "オン：DualShock 4またはDualSenseのタッチパッドを押すと、このメニューを開閉します。オフ：タッチパッドは何もしません。"
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "レーシングホイール"

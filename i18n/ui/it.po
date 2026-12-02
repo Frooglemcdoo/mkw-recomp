@@ -1211,6 +1211,18 @@ msgstr ""
 "Controller -> Impostazioni avanzate).\n\nSu Windows, disattiva anche 'Allow your controller to "
 "open Game Bar' (Impostazioni -> Giochi -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Il touchpad apre il menu"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Attivo: premere il touchpad di un DualShock 4 o DualSense apre o chiude questo menu. Disattivo: "
+"il touchpad non fa nulla."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Volante da corsa"

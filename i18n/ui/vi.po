@@ -1203,6 +1203,18 @@ msgstr ""
 "Controller -> Advanced Settings).\n\nTrên Windows, cũng tắt 'Allow your controller to open Game "
 "Bar' (Cài đặt -> Gaming -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Bàn di cảm ứng mở menu"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Bật: nhấn bàn di cảm ứng của DualShock 4 hoặc DualSense sẽ mở hoặc đóng menu này. Tắt: bàn di cảm "
+"ứng không làm gì."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Vô lăng đua"

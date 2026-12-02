@@ -1180,6 +1180,18 @@ msgstr ""
 "التحكم -> إعدادات متقدمة).\n\nفي Windows، أوقف أيضا 'Allow your controller to open Game Bar' "
 "(الإعدادات -> الألعاب -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "لوحة اللمس تفتح القائمة"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"تشغيل: الضغط على لوحة اللمس في DualShock 4 أو DualSense يفتح هذه القائمة أو يغلقها. إيقاف: لوحة "
+"اللمس لا تفعل شيئًا."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "عجلة سباق"

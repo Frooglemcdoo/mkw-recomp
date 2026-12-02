@@ -1219,6 +1219,18 @@ msgstr ""
 "(Ezarpenak -> Agintea -> Ezarpen aurreratuak).\n\nWindows-en, desaktibatu 'Allow your controller "
 "to open Game Bar' ere (Ezarpenak -> Jokoak -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Ukipen-panelak menua irekitzen du"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Piztuta: DualShock 4 edo DualSense baten ukipen-panela sakatzeak menu hau ireki edo ixten du. "
+"Itzalita: ukipen-panelak ez du ezer egiten."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Lasterketa-boladea"

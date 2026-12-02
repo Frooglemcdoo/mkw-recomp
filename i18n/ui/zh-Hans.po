@@ -1089,6 +1089,16 @@ msgstr ""
 "注意:如果使用 Guide 键,请关闭 Steam 中的 'Guide button focuses Steam'(设置 -> 控制器 -> 高级设置)。\n\n在 Windows 上,另请关闭 "
 "'Allow your controller to open Game Bar'(设置 -> 游戏 -> Game Bar)。"
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "触摸板打开菜单"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr "开：按下 DualShock 4 或 DualSense 的触摸板可打开或关闭此菜单。关：触摸板不起作用。"
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "赛车方向盘"

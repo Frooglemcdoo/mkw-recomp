@@ -1204,6 +1204,18 @@ msgstr ""
 "Axustes avanzados).\n\nEn Windows, desactiva tamén 'Allow your controller to open Game Bar' "
 "(Axustes -> Xogos -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "O panel táctil abre o menú"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Activado: premer o panel táctil dun DualShock 4 ou DualSense abre ou pecha este menú. "
+"Desactivado: o panel táctil non fai nada."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Volante de carreiras"

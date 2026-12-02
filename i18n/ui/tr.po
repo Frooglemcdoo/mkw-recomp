@@ -1204,6 +1204,18 @@ msgstr ""
 "(Ayarlar -> Kontrolcü -> Gelişmiş Ayarlar).\n\nWindows'ta ayrıca 'Allow your controller to open "
 "Game Bar' seçeneğini kapatın (Ayarlar -> Oyun -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Dokunmatik yüzey menüyü açar"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Açık: DualShock 4 veya DualSense'in dokunmatik yüzeyine basmak bu menüyü açar veya kapatır. "
+"Kapalı: dokunmatik yüzey hiçbir şey yapmaz."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Yarış direksiyonu"

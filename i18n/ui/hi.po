@@ -1194,6 +1194,18 @@ msgstr ""
 "-> Controller -> Advanced Settings)।\n\nWindows पर 'Allow your controller to open Game Bar' भी "
 "बंद करें (Settings -> Gaming -> Game Bar)।"
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "टचपैड मेनू खोलता है"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"चालू: DualShock 4 या DualSense का टचपैड दबाने से यह मेनू खुलता या बंद होता है। बंद: टचपैड कुछ "
+"नहीं करता।"
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "रेसिंग व्हील"

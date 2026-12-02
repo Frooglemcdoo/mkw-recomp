@@ -1206,6 +1206,18 @@ msgstr ""
 "(Настройки -> Контроллер -> Расширенные настройки).\n\nВ Windows также отключите 'Allow your "
 "controller to open Game Bar' (Настройки -> Игры -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Сенсорная панель открывает меню"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Вкл.: нажатие на сенсорную панель DualShock 4 или DualSense открывает или закрывает это меню. "
+"Выкл.: сенсорная панель ничего не делает."
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "Гоночный руль"

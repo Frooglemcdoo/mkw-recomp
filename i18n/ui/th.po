@@ -1176,6 +1176,16 @@ msgstr ""
 "คอนโทรลเลอร์ -> การตั้งค่าขั้นสูง)\n\nบน Windows ให้ปิด 'Allow your controller to open Game Bar' "
 "(การตั้งค่า -> เกม -> Game Bar) ด้วย"
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "ทัชแพดเปิดเมนู"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr "เปิด: กดทัชแพดของ DualShock 4 หรือ DualSense เพื่อเปิดหรือปิดเมนูนี้ ปิด: ทัชแพดไม่ทำอะไร"
+
 msgctxt "UI_MENU_WHEEL"
 msgid "Racing wheel"
 msgstr "พวงมาลัยแข่งรถ"

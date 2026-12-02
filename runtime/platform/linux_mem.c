@@ -634,6 +634,8 @@ int plat_start_again(void) {
     return -1;
 }
 
+void plat_wait_process(uint32_t pid, uint32_t timeout_ms) { (void)pid, (void)timeout_ms; }
+
 void plat_reexec(void) {
     plat_start_again();
     fprintf(stderr, "FATAL: re-running the process failed\n");

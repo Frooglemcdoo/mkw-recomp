@@ -381,6 +381,13 @@ int plat_start_again(void) {
     return 0;
 }
 
+void plat_wait_process(uint32_t pid, uint32_t timeout_ms) {
+    HANDLE h = OpenProcess(SYNCHRONIZE, FALSE, pid);
+    if (!h) return;   // already gone
+    WaitForSingleObject(h, timeout_ms);
+    CloseHandle(h);
+}
+
 void plat_exec_fresh(void) {}   // the start screen is another process's child here: it has nothing of the game's
 
 int plat_mem_read(uint64_t addr, void *out, size_t n) {

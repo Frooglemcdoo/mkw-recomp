@@ -727,9 +727,11 @@ static int mods_list_has(const char *list, const char *name) {
 // MKW_NO_LAUNCHER=1 or another program's MKW_LAUNCHED), so that there is one to go back to.
 #define ENV_FROM_START "MKW_FROM_START"
 #define ENV_BACK_TO_START "MKW_BACK_TO_START"
+#define ENV_RESTARTED_FROM "MKW_RESTARTED_FROM"   // Restart game on Windows: the pid of the game before (wait_restarted_from)
 // Restart game (rt_restart_game) is the same kind of process again, with the game in place of the start screen: on
 // Windows a game a start screen started ends with EXIT_RESTART and the waiting process runs the game again; any other
-// game starts a new process with its own arguments and ends. On Linux the game replaces itself with the game.
+// game starts a new process with its own arguments, which waits for this one to end, and ends. On Linux the game
+// replaces itself with the game.
 enum { EXIT_TO_START = 0x6D6B7701, EXIT_PLAY = 0x6D6B7702, EXIT_RESTART = 0x6D6B7703 };   // "mkw", 1, 2 and 3: no exit
                                                                                           // code of a crash or rt_fatal
 
@@ -761,6 +763,10 @@ void rt_restart_game(void) {
     __declspec(dllimport) int __stdcall AllowSetForegroundWindow(unsigned long process_id);   // user32
     AllowSetForegroundWindow((unsigned long)-1);   // ASFW_ANY: the new game's window comes to the front
     if (rt_from_start_screen()) plat_exit(EXIT_RESTART);   // play() below runs it again
+    // a new process of its own: it waits for this one to end (wait_restarted_from), which holds the profile's lock
+    char pid[16];
+    snprintf(pid, sizeof pid, "%u", (unsigned)plat_process_id());
+    plat_setenv(ENV_RESTARTED_FROM, pid);
 #else
     plat_setenv("MKW_REEXEC", "");   // memory.c's count of this game's own restarts: the next game starts at none
     plat_exec_fresh();
@@ -771,6 +777,16 @@ void rt_restart_game(void) {
     rt_log("%s", msg);
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "mkw-recomp", msg, NULL);
     plat_exit(70);
+}
+
+// A game Restart game started in a new process of its own (Windows): the game before it may not have ended yet, and
+// until it has, it holds the profile's lock (boot.c lock_profile: "already running", 02/12/2026) and its GPU memory.
+static void wait_restarted_from(void) {
+    const char *from = getenv(ENV_RESTARTED_FROM);
+    if (!from || !*from) return;
+    const uint32_t pid = (uint32_t)strtoul(from, NULL, 10);
+    plat_setenv(ENV_RESTARTED_FROM, "");
+    if (pid) plat_wait_process(pid, 30000);
 }
 
 // Play: the game in a new process. On Windows this one waits for it and for every start screen and game after a
@@ -902,6 +918,7 @@ int main(int argc, char **argv) {
     // --verify PACKAGE: every file of a packed dump read back and its .zs files decompressed (sdk/fs/pack_verify.c)
     if (argc >= 2 && !strcmp(argv[1], "--verify")) return pack_verify_main(argc - 2, argv + 2);
     if (want_launcher(argc, argv)) return run_launcher(argc, argv);
+    wait_restarted_from();   // before the address space, the profile's lock and the GPU are claimed
 #ifdef __linux__
     // MKW_ALLOW_PTRACE=1: let a debugger attach (tools/run/stacks.py) under yama ptrace_scope 1, without root.
     const char *pt = getenv("MKW_ALLOW_PTRACE");

@@ -690,12 +690,76 @@ static const char *portable_path(const char *dir, const char *var, const char *s
     return plat_file_exists(probe) ? out : fallback;
 }
 
+// The package or folder the last setup linked (setup-state.json's "romfs": "link PATH", tools/prepare/prepare.py), for
+// a start whose mkw.ini lost its romfs line: #1038 (0.1.21 AppImage, a .nup linked) read "RomFS  not found" with an
+// empty path from its second start on, the setup's record still naming the package. NULL when there is none.
+// json.dumps writes non-ASCII as \uXXXX (surrogate pairs past the BMP): read back as UTF-8.
+static unsigned json_hex4(const char *p) {
+    unsigned v = 0;
+    for (int i = 0; i < 4; i++) {
+        char h = p[i];
+        int d = h >= '0' && h <= '9'   ? h - '0'
+                : h >= 'a' && h <= 'f' ? h - 'a' + 10
+                : h >= 'A' && h <= 'F' ? h - 'A' + 10
+                                       : -1;
+        if (d < 0) return 0x110000;
+        v = v * 16 + (unsigned)d;
+    }
+    return v;
+}
+
+static const char *setup_linked_romfs(const char *dir, char *out, size_t cap) {
+    char path[PLAT_PATH_MAX * 3];
+    snprintf(path, sizeof path, "%s/setup-state.json", dir);
+    uint64_t size = 0;
+    char *data = (char *)plat_file_read(path, &size);
+    if (!data) return NULL;
+    char *text = realloc(data, (size_t)size + 1);
+    if (!text) return free(data), NULL;
+    text[size] = 0;
+    static const char pat[] = "\"romfs\": \"link ";
+    const char *p = strstr(text, pat);
+    size_t n = 0;
+    if (p)
+        for (p += sizeof pat - 1; *p && *p != '"' && n + 5 < cap; p++) {
+            if (*p == '\\' && p[1] == 'u') {
+                unsigned u = json_hex4(p + 2);
+                if (u >= 0xd800 && u < 0xdc00 && p[6] == '\\' && p[7] == 'u') {
+                    unsigned lo = json_hex4(p + 8);
+                    if (lo >= 0xdc00 && lo < 0xe000) u = 0x10000 + ((u - 0xd800) << 10) + (lo - 0xdc00), p += 6;
+                }
+                if (u > 0x10ffff) break;
+                p += 5;
+                if (u < 0x80) out[n++] = (char)u;
+                else if (u < 0x800) out[n++] = (char)(0xc0 | u >> 6), out[n++] = (char)(0x80 | (u & 63));
+                else if (u < 0x10000)
+                    out[n++] = (char)(0xe0 | u >> 12), out[n++] = (char)(0x80 | (u >> 6 & 63)),
+                    out[n++] = (char)(0x80 | (u & 63));
+                else
+                    out[n++] = (char)(0xf0 | u >> 18), out[n++] = (char)(0x80 | (u >> 12 & 63)),
+                    out[n++] = (char)(0x80 | (u >> 6 & 63)), out[n++] = (char)(0x80 | (u & 63));
+                continue;
+            }
+            if (*p == '\\' && p[1]) p++;   // JSON's \\ and \"
+            out[n++] = *p;
+        }
+    out[n] = 0;
+    free(text);
+    return n ? out : NULL;
+}
+
 static void portable_paths(RtConfig *c) {
     const char *exe = cfg_game_dir();
     c->exefs = portable_path(exe, "MKW_EXEFS", "exefs", "main.npdm", pp_exefs, sizeof pp_exefs, c->exefs);
     // The RomFS: a romfs/ folder of loose files in the selected game folder, as exefs/ (MKW_ROMFS, mkw.ini's romfs and
     // --romfs may also name a .nup package, romfs.c).
     c->romfs = portable_path(exe, "MKW_ROMFS", "romfs", NULL, pp_romfs, sizeof pp_romfs, c->romfs);
+    if (!*c->romfs && setup_linked_romfs(exe, pp_romfs, sizeof pp_romfs)) {
+        rt_log("cfg: mkw.ini names no romfs; the last setup linked %s, used and written back", pp_romfs);
+        c->romfs = pp_romfs;
+        cfg_set("MKW_ROMFS", pp_romfs);
+        cfg_save();
+    }
     c->profile = portable_path(exe, "MKW_PROFILE_DIR", "profile", ".", pp_profile, sizeof pp_profile, c->profile);
     if (!*c->profile) {   // the player's build bakes no path in: saves go to profile/ in the selected game folder
         snprintf(pp_profile, sizeof pp_profile, "%s/profile", exe);

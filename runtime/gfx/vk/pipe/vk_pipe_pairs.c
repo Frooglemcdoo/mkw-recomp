@@ -66,9 +66,16 @@ static int pairs_low_ram(void) {
     return 1;
 }
 
+static _Thread_local int pairs_thread;   // this thread is a pairs prewarm worker
+
+void pairs_build_returned(void) {
+    if (pairs_thread && __atomic_load_n(&PJ.stalled, __ATOMIC_ACQUIRE)) plat_thread_priority(PLAT_PRIO_NORMAL);
+}
+
 static void pairs_worker(void *arg) {
     plat_thread_background();   // off the frame's fast cores (MKW_FAST_CORES)
     (void)arg;
+    pairs_thread = 1;
     // MKW_PAIRS_HANG_TEST=1 (diagnosis): each thread stays for ever in its first job, as AMD's Windows compiler did on
     // #1031 #1041, to check the stall path off that driver (with MKW_PAIRS_STALL_MS)
     const char *hang = cfg_get("MKW_PAIRS_HANG_TEST");
@@ -336,7 +343,9 @@ void pairs_prewarm(void) {
     // A driver that takes minutes for one library (issue #36, AMD on Windows) must not hold the start: after
     // PAIRS_STALL_MS without one finished the game goes on. The threads still in the driver drop to the lowest
     // priority and take no more jobs: on #1031 (Ryzen 7 5700G, 16 of these threads) they kept every core and the game
-    // ran at 0.02x after the stall.
+    // ran at 0.02x after the stall (#734: Meteor Lake on Linux, 14 threads, 4 fps). Back from the driver each takes
+    // its normal priority again before P.lock (pairs_build_returned). On Linux the lowering needs the right to raise
+    // it again (platform.h) and is skipped without it: there the dropped queue is what frees the cores.
     unsigned limit = PJ.no_stall ? PAIRS_STALL_SETUP_MS : PAIRS_STALL_MS;
     const char *sl = cfg_get("MKW_PAIRS_STALL_MS");   // diagnosis: another limit, for the boot and the setup alike
     if (sl && atoi(sl) > 0) limit = (unsigned)atoi(sl);

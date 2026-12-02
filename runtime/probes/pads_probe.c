@@ -1,6 +1,7 @@
 // --probe-pads: players and their gamepads (input/input.c) with four virtual SDL gamepads, without the game: each one's
 // button reaches its player only, input_pad_swap makes it reach the other (players 1 and 2, then 2 and 4), twice puts it
-// back, a gamepad goes to a player without one, player 1 keeps the keyboard with MKW_PAD_P2 (no swap), and bad indices do
+// back, a gamepad goes to a player without one, player 1 keeps the keyboard with MKW_PAD_P2 (no swap; turned on live, the
+// gamepad moves), and bad indices do
 // nothing. Why: which controller is which player is decided by the order they connect, and the menu's Controls tab
 // changes it. Gamepads connected to the machine come first and only shift the players checked.
 // Steam Input (#882): a fifth virtual gamepad with a DualSense's ids and a gyro, listed in SDL_GAMECONTROLLER_IGNORE_DEVICES
@@ -179,6 +180,16 @@ int probe_pads(void) {
         plat_setenv("MKW_MENU_TOUCHPAD", "1");
     }
     steam_hidden_check(base);
+    if (!base && PADS < INPUT_MAX_PLAYERS) {
+        // The Controls row turns MKW_PAD_P2 on and off while the game runs: the open gamepad follows at the next scan
+        plat_setenv("MKW_PAD_P2", "1");
+        input_hotplug();
+        CHECK(who(0, 0) == PADS && who(1, 0) == 1, "MKW_PAD_P2 on: player 1's gamepad goes to player %d, the free one",
+              PADS + 1);
+        plat_setenv("MKW_PAD_P2", "0");
+        input_hotplug();
+        CHECK(who(1, 0) == 0, "MKW_PAD_P2 off: player 2's gamepad comes back to player 1");
+    }
     plat_setenv("MKW_PAD_P2", "1");
     CHECK(!input_pad_swap(0, 1) && !input_pad_can_move_up(1), "MKW_PAD_P2: player 1 keeps the keyboard");
     CHECK(input_pad_swap(1, 2) && input_pad_swap(1, 2), "MKW_PAD_P2: players 2 and 3 can trade");

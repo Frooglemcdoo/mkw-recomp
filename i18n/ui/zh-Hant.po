@@ -1007,6 +1007,16 @@ msgctxt "UI_MENU_JOYCON_COMBINE"
 msgid "Join left and right Joy-Con"
 msgstr "合併左右 Joy-Con"
 
+msgctxt "UI_MENU_PAD_P2"
+msgid "Keyboard + one controller"
+msgstr "鍵盤 + 一個控制器"
+
+msgctxt "UI_MENU_PAD_P2_DESC"
+msgid ""
+"On: the keyboard is player 1 and the first controller is player 2, so two players need only one "
+"controller. Off: the first controller is player 1 too."
+msgstr "開：鍵盤是玩家 1，第一個控制器是玩家 2，兩名玩家只需一個控制器。關：第一個控制器也是玩家 1。"
+
 msgctxt "UI_MENU_JOYCON_COMBINE_DESC"
 msgid ""
 "On: a left and a right Joy-Con paired together act as one controller. Off: each Joy-Con stays its "
@@ -1511,8 +1521,10 @@ msgstr "%s 與 %s 已互換"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_PADS_MISSING"
-msgid "%d players need a controller each: %d connected. The keyboard only counts for player 1."
-msgstr "%d 名玩家各需要一個控制器：目前已連接 %d 個。鍵盤只算作玩家 1。"
+msgid ""
+"%d players need a controller each: %d connected. The keyboard only counts for player 1: to play "
+"with it and one controller, turn on Keyboard + one controller (F1, Controls)."
+msgstr "%d 名玩家各需一個控制器：已連接 %d 個。鍵盤只算玩家 1：要用鍵盤和一個控制器遊玩，請開啟「鍵盤 + 一個控制器」（F1，操作）。"
 
 msgctxt "UI_MENU_PADS"
 msgid "Controllers"

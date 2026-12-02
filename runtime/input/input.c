@@ -272,6 +272,7 @@ static SDL_Gamepad *motion_source(SDL_Gamepad *g) {
 }
 
 static void pad_adopt(void);
+static void pad_p2_follow(void);
 
 // Player 1 has no gamepad any more: what the menu shows of it.
 static void pad_lost(void) {
@@ -289,6 +290,7 @@ static void extra_adopt(int p) {
 
 // Close the gamepads that went away and open the new ones (player 1 first, then the first free player); logs each change.
 static void scan_pads(void) {
+    pad_p2_follow();
     if (pad && !SDL_GamepadConnected(pad)) {
         renhdrum_detach(pad);
         SDL_CloseGamepad(pad); pad = NULL; sensor_pad[0] = 0; sensor_ok[0] = 0;
@@ -366,29 +368,51 @@ int input_pad_can_move_up(int p) {
     return ok;
 }
 
+// Under lock: players a and b trade gamepads (either may have none).
+static void pads_trade(int a, int b) {
+    int at[2] = {a, b};
+    for (int i = 0; i < 2; i++)   // the game stops a rumble on the player that has the gamepad: the one left behind would go on
+        if (*pad_slot(at[i])) SDL_RumbleGamepad(*pad_slot(at[i]), 0, 0, 0), SDL_RumbleGamepadTriggers(*pad_slot(at[i]), 0, 0, 0);
+    SDL_Gamepad *g = *pad_slot(a);
+    *pad_slot(a) = *pad_slot(b), *pad_slot(b) = g;
+    for (int i = 0; i < 2; i++) {
+        int p = at[i];
+        sensor_pad[p] = 0, sensor_ok[p] = 0;   // the motion thread sets its sensors up again
+        g = *pad_slot(p);
+        if (!p) {
+            if (g) pad_adopt();
+            else pad_lost();
+        } else if (g) extra_adopt(p);
+        rt_log("input: player %d now has %s%s%s", p + 1, g ? "gamepad \"" : "no gamepad", g ? SDL_GetGamepadName(g) : "", g ? "\"" : "");
+    }
+}
+
 int input_pad_swap(int a, int b) {
     if (a == b || a < 0 || b < 0 || a >= INPUT_MAX_PLAYERS || b >= INPUT_MAX_PLAYERS) return 0;
     plat_mutex_lock(&lock);
     int ok = state == 1 && a >= pad_first() && b >= pad_first() && (*pad_slot(a) || *pad_slot(b));
-    if (ok) {
-        int at[2] = {a, b};
-        for (int i = 0; i < 2; i++)   // the game stops a rumble on the player that has the gamepad: the one left behind would go on
-            if (*pad_slot(at[i])) SDL_RumbleGamepad(*pad_slot(at[i]), 0, 0, 0), SDL_RumbleGamepadTriggers(*pad_slot(at[i]), 0, 0, 0);
-        SDL_Gamepad *g = *pad_slot(a);
-        *pad_slot(a) = *pad_slot(b), *pad_slot(b) = g;
-        for (int i = 0; i < 2; i++) {
-            int p = at[i];
-            sensor_pad[p] = 0, sensor_ok[p] = 0;   // the motion thread sets its sensors up again
-            g = *pad_slot(p);
-            if (!p) {
-                if (g) pad_adopt();
-                else pad_lost();
-            } else if (g) extra_adopt(p);
-            rt_log("input: player %d now has %s%s%s", p + 1, g ? "gamepad \"" : "no gamepad", g ? SDL_GetGamepadName(g) : "", g ? "\"" : "");
-        }
-    }
+    if (ok) pads_trade(a, b);
     plat_mutex_unlock(&lock);
     return ok;
+}
+
+// Under lock: MKW_PAD_P2 turned on or off while the game runs (the Controls row) moves the open gamepad at once instead
+// of at its next reconnection: on, player 1's goes to the first player without one (the keyboard stays player 1's);
+// off, player 2's comes back to player 1 if player 1 has none. Help forum on Discord, 02/12/2026: keyboard + one
+// controller for two players was only in mkw.ini.
+static void pad_p2_follow(void) {
+    static int was = -1;
+    int on = pad_p2_on();
+    if (on == was) return;
+    int first = was < 0;
+    was = on;
+    if (first) return;   // at the start scan_pads already places the gamepads by the setting
+    if (on && pad) {
+        for (int p = 1; p < INPUT_MAX_PLAYERS; p++)
+            if (!extra[p]) { pads_trade(0, p); return; }
+    } else if (!on && !pad && extra[1]) {
+        pads_trade(0, 1);
+    }
 }
 
 // Under lock: the layout of the open gamepad, picked again when a setting or the gamepad changed; logs each change.

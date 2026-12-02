@@ -328,8 +328,13 @@ static void crash_handler(const PlatCrash *x) {
         rt_logf("  word at rsp %p%s%s\n", (void *)x->ret, from ? ", in lifted function " : "",
                 from ? ldr_describe(from, d, sizeof d) : "");
     }
-    uint64_t f = lifted_function(rip);
+    // Only a fault in our own code is in a lifted function: one in another DLL's was given the nearest lifted function
+    // below its address (#1019: ucrtbase.dll's memcpy read as "f_70000000c0 = main+0xc0")
+    int own = !x->module || !strcmp(x->module, "mkw") || !strcmp(x->module, "mkwgame");
+    uint64_t f = own ? lifted_function(rip) : 0;
     if (f) rt_logf("  in lifted function f_%llx = %s\n", (unsigned long long)f, ldr_describe(f, d, sizeof d));
+    if (x->thread[0]) rt_logf("  thread \"%s\"\n", x->thread);
+    if (x->host_stack[0]) rt_logf("  host stack: %s\n", x->host_stack);
     Cpu *c = kern_cpu();
     if (c) {
         for (int i = 0; i < 31; i++)

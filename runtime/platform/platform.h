@@ -320,6 +320,8 @@ typedef struct {
     const char *module;        // where rip is: "mkw", "mkwgame", "no module" (offset is then rip) or, from the
                                // unhandled-exception filter, another module's file name ("nvoglv64.dll"); NULL: mkw
     uintptr_t ret;             // rip in no module: the word at rsp, the caller's return address after a wild call
+    char thread[48];           // the faulting thread's name ("" when unnamed or not known here; Windows fills it)
+    char host_stack[400];      // its callers as "module+0xoffset" from the fault on (Windows; "" elsewhere)
 } PlatCrash;
 void plat_crash_hook(void (*fn)(const PlatCrash *c));
 // Runs fn(arg) on this thread and returns 1. If a fault of the kinds above except a stack overflow happens inside it,

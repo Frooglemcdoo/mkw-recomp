@@ -206,11 +206,58 @@ static const char *crash_reason(DWORD code) {
          : code == EXCEPTION_IN_PAGE_ERROR ? "in-page error" : NULL;
 }
 
+// "file+0xoffset" of a code address, or "0x..." outside every module
+static void describe_pc(uintptr_t pc, char *out, size_t cap) {
+    HMODULE at = NULL;
+    char path[MAX_PATH] = "";
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                            (LPCWSTR)pc, &at) || !GetModuleFileNameA(at, path, sizeof path)) {
+        snprintf(out, cap, "%#llx", (unsigned long long)pc);
+        return;
+    }
+    const char *name = path;
+    for (const char *p = path; *p; p++)
+        if (*p == '\\' || *p == '/') name = p + 1;
+    snprintf(out, cap, "%s+%#llx", name, (unsigned long long)(pc - (uintptr_t)at));
+}
+
+// The faulting thread's callers, unwound from a copy of the fault's context with the modules' .pdata (as prof_win.c),
+// for a fault outside the guest's code: "not on a guest thread" alone named no caller (#1019, a memcpy in ucrtbase.dll
+// reading a guest address unmapped under it).
+static void host_stack(const CONTEXT *ctx, char *out, size_t cap) {
+    CONTEXT c = *ctx;
+    size_t at = 0;
+    out[0] = 0;
+    for (int d = 0; d < 12 && c.Rip && at + 48 < cap; d++) {
+        char one[160];
+        describe_pc((uintptr_t)c.Rip, one, sizeof one);
+        at += (size_t)snprintf(out + at, cap - at, "%s%s", d ? " <- " : "", one);
+        DWORD64 base;
+        PRUNTIME_FUNCTION f = RtlLookupFunctionEntry(c.Rip, &base, NULL);
+        if (f) {
+            void *hd;
+            DWORD64 est;
+            RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, c.Rip, f, &c, &hd, &est, NULL);
+        } else {   // a leaf function: the return address is on top
+            if (!c.Rsp || (c.Rsp & 7) || !plat_mem_readable(c.Rsp, 8)) break;
+            c.Rip = *(DWORD64 *)c.Rsp;
+            c.Rsp += 8;
+        }
+        if (c.Rsp & 7 || !plat_mem_readable(c.Rsp, 8)) break;
+    }
+}
+
 static void fill_crash(PlatCrash *c, const char *what, const EXCEPTION_POINTERS *ep, const char *mod, uintptr_t base,
                        int in_module) {
     DWORD code = ep->ExceptionRecord->ExceptionCode;
     uintptr_t rip = (uintptr_t)ep->ContextRecord->Rip;
-    *c = (PlatCrash){what, (uint32_t)code, rip, in_module ? rip - base : rip, -1, 0, mod, 0};
+    *c = (PlatCrash){what, (uint32_t)code, rip, in_module ? rip - base : rip, -1, 0, mod, 0, "", ""};
+    PWSTR name = NULL;
+    if (SUCCEEDED(GetThreadDescription(GetCurrentThread(), &name)) && name) {
+        WideCharToMultiByte(CP_UTF8, 0, name, -1, c->thread, (int)sizeof c->thread, NULL, NULL);
+        LocalFree(name);
+    }
+    if (code != EXCEPTION_STACK_OVERFLOW) host_stack(ep->ContextRecord, c->host_stack, sizeof c->host_stack);
     uintptr_t sp = (uintptr_t)ep->ContextRecord->Rsp;   // a wild call left its return address there
     if (!in_module && sp && !(sp & 7) && plat_mem_readable(sp, 8)) c->ret = *(const uintptr_t *)sp;
     if (code == EXCEPTION_ACCESS_VIOLATION && ep->ExceptionRecord->NumberParameters >= 2)

@@ -308,6 +308,12 @@ msgctxt "UI_MENU_QUIT"
 msgid "Quit game"
 msgstr "Spel stoppen"
 
+#. The in-game menu: the button that ends the game as Quit game does and starts it again at once, so settings
+#. read at start apply
+msgctxt "UI_MENU_RESTART"
+msgid "Restart game"
+msgstr "Spel herstarten"
+
 msgctxt "UI_MENU_ON"
 msgid "On"
 msgstr "Aan"
@@ -4024,6 +4030,13 @@ msgstr "Spel sluiten"
 msgctxt "UI_OVERLAY_QUIT_APP"
 msgid "Quit application"
 msgstr "Applicatie afsluiten"
+
+#. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
+msgctxt "UI_OVERLAY_RESTART_BODY"
+msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
+msgstr ""
+"Voortgang sinds de laatste keer opslaan gaat verloren. Instellingen die een herstart nodig "
+"hebben, worden actief."
 
 #. A card over the page when a mod's link could not be opened in the browser: its title, over the address
 msgctxt "UI_SHELL_URL_TITLE"

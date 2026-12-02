@@ -727,7 +727,11 @@ static int mods_list_has(const char *list, const char *name) {
 // MKW_NO_LAUNCHER=1 or another program's MKW_LAUNCHED), so that there is one to go back to.
 #define ENV_FROM_START "MKW_FROM_START"
 #define ENV_BACK_TO_START "MKW_BACK_TO_START"
-enum { EXIT_TO_START = 0x6D6B7701, EXIT_PLAY = 0x6D6B7702 };   // "mkw", 1 and 2: no exit code of a crash or of rt_fatal
+// Restart game (rt_restart_game) is the same kind of process again, with the game in place of the start screen: on
+// Windows a game a start screen started ends with EXIT_RESTART and the waiting process runs the game again; any other
+// game starts a new process with its own arguments and ends. On Linux the game replaces itself with the game.
+enum { EXIT_TO_START = 0x6D6B7701, EXIT_PLAY = 0x6D6B7702, EXIT_RESTART = 0x6D6B7703 };   // "mkw", 1, 2 and 3: no exit
+                                                                                          // code of a crash or rt_fatal
 
 int rt_from_start_screen(void) {
     const char *e = getenv(ENV_FROM_START);
@@ -752,13 +756,35 @@ void rt_back_to_start(void) {
 #endif
 }
 
+void rt_restart_game(void) {
+#ifdef _WIN32
+    __declspec(dllimport) int __stdcall AllowSetForegroundWindow(unsigned long process_id);   // user32
+    AllowSetForegroundWindow((unsigned long)-1);   // ASFW_ANY: the new game's window comes to the front
+    if (rt_from_start_screen()) plat_exit(EXIT_RESTART);   // play() below runs it again
+#else
+    plat_setenv("MKW_REEXEC", "");   // memory.c's count of this game's own restarts: the next game starts at none
+    plat_exec_fresh();
+#endif
+    if (plat_start_again() == 0) plat_exit(0);   // (Linux: not reached on success)
+    const char *msg = "Restart game: the game could not be started again. Start it again yourself; your progress up "
+                      "to the last save is kept.";
+    rt_log("%s", msg);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "mkw-recomp", msg, NULL);
+    plat_exit(70);
+}
+
 // Play: the game in a new process. On Windows this one waits for it and for every start screen and game after a
-// Close game, and ends with the last one's exit code; on Linux the first plat_run_again does not come back.
+// Close game or a Restart game, and ends with the last one's exit code; on Linux the first plat_run_again does not
+// come back.
 static _Noreturn void play(void) {
     for (;;) {
         plat_setenv("MKW_LAUNCHED", "1");
         plat_setenv(ENV_FROM_START, "1");
         int code = plat_run_again();
+        while (code == EXIT_RESTART) {
+            rt_log("launcher: the game was restarted (Restart game): the game again, in a new process");
+            code = plat_run_again();
+        }
         if (code != EXIT_TO_START) plat_exit(code);
         rt_log("launcher: the game was closed (Close game): the start screen again, in a new process");
         log_close();   // the new start screen writes logs/launcher.log

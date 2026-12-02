@@ -297,6 +297,12 @@ msgctxt "UI_MENU_QUIT"
 msgid "Quit game"
 msgstr "ออกจากเกม"
 
+#. The in-game menu: the button that ends the game as Quit game does and starts it again at once, so settings
+#. read at start apply
+msgctxt "UI_MENU_RESTART"
+msgid "Restart game"
+msgstr "เริ่มเกมใหม่"
+
 msgctxt "UI_MENU_ON"
 msgid "On"
 msgstr "เปิด"
@@ -3933,6 +3939,11 @@ msgstr "ปิดเกม"
 msgctxt "UI_OVERLAY_QUIT_APP"
 msgid "Quit application"
 msgstr "ออกจากแอปพลิเคชัน"
+
+#. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
+msgctxt "UI_OVERLAY_RESTART_BODY"
+msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
+msgstr "ความคืบหน้าตั้งแต่การบันทึกครั้งล่าสุดจะหายไป การตั้งค่าที่มีผลหลังเริ่มใหม่จะถูกใช้"
 
 #. A card over the page when a mod's link could not be opened in the browser: its title, over the address
 msgctxt "UI_SHELL_URL_TITLE"

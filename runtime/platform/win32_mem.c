@@ -364,6 +364,23 @@ int plat_run_again(void) {
 
 void plat_reexec(void) { ExitProcess((UINT)plat_run_again()); }
 
+int plat_start_again(void) {
+    fflush(stdout);
+    fflush(stderr);
+    STARTUPINFOW si = {.cb = sizeof si};
+    PROCESS_INFORMATION pi;
+    wchar_t *cmd = _wcsdup(GetCommandLineW());   // CreateProcessW may write its command line
+    if (!cmd || !CreateProcessW(NULL, cmd, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi)) {
+        fprintf(stderr, "starting the process again failed (error %lu)\n", GetLastError());
+        free(cmd);
+        return -1;
+    }
+    free(cmd);
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return 0;
+}
+
 void plat_exec_fresh(void) {}   // the start screen is another process's child here: it has nothing of the game's
 
 int plat_mem_read(uint64_t addr, void *out, size_t n) {

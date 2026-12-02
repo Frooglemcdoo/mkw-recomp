@@ -294,6 +294,9 @@ _Noreturn void plat_reexec(void);
 // The same, for a caller that goes on after the new process: on Windows it waits for it and returns its exit code; on
 // Linux this process becomes it, as with plat_reexec, and nothing returns.
 int plat_run_again(void);
+// Starts this program again with the same arguments without waiting for it: on Windows a new process, and 0 once it
+// started; on Linux this process becomes it (nothing returns). -1 when it could not start (the error is on stderr).
+int plat_start_again(void);
 // Before plat_reexec in a process that had the game running (Linux): the files it has open besides stdin, stdout and
 // stderr close when the new program replaces it, and the calling thread is on the processors the process started
 // with again (plat_process_affinity), so the start screen inherits no window, lock, socket or processor choice of

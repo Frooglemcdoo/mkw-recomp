@@ -301,6 +301,12 @@ msgctxt "UI_MENU_QUIT"
 msgid "Quit game"
 msgstr "गेम बंद करें"
 
+#. The in-game menu: the button that ends the game as Quit game does and starts it again at once, so settings
+#. read at start apply
+msgctxt "UI_MENU_RESTART"
+msgid "Restart game"
+msgstr "गेम फिर से शुरू करें"
+
 msgctxt "UI_MENU_ON"
 msgid "On"
 msgstr "चालू"
@@ -3976,6 +3982,12 @@ msgstr "गेम बंद करें"
 msgctxt "UI_OVERLAY_QUIT_APP"
 msgid "Quit application"
 msgstr "प्रोग्राम से बाहर निकलें"
+
+#. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
+msgctxt "UI_OVERLAY_RESTART_BODY"
+msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
+msgstr ""
+"पिछली बार सेव करने के बाद की प्रगति खो जाएगी। रीस्टार्ट के बाद लागू होने वाली सेटिंग्स लागू होंगी।"
 
 #. A card over the page when a mod's link could not be opened in the browser: its title, over the address
 msgctxt "UI_SHELL_URL_TITLE"

@@ -14,6 +14,7 @@ typedef enum {
     UI_MENU_TAB_SCREEN, UI_MENU_TAB_SOUND, UI_MENU_TAB_CONTROLS, UI_MENU_TAB_GENERAL,
     UI_MENU_TAB_ADVANCED, UI_MENU_TAB_GRAPHICS,
     UI_MENU_CONTINUE, UI_MENU_QUIT,
+    UI_MENU_RESTART,          // Restart game: the game ends as with Quit game and starts again (both menus)
     UI_MENU_ON, UI_MENU_OFF, UI_MENU_AUTO, UI_MENU_DEFAULT_MARK,      // "default" beside the default value
     UI_MENU_AFTER_RESTART,    // note on a setting that is read at start
     UI_MENU_SET_BY_ENV,       // note on a setting an environment variable fixes
@@ -359,6 +360,8 @@ typedef enum {
     // the two answers of that question when a start screen started the game: the game alone ends and the start
     // screen comes back, or everything ends
     UI_OVERLAY_CLOSE_GAME, UI_OVERLAY_QUIT_APP,
+    // the line under the question before Restart game
+    UI_OVERLAY_RESTART_BODY,
     // an address a mod asked to open in the browser and the system could not (ui/shell/view/shell_feed.cpp): the card's
     // title over the address, and its button that puts the address on the clipboard
     UI_SHELL_URL_TITLE, UI_SHELL_URL_COPY,

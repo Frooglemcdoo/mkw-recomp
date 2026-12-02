@@ -279,6 +279,12 @@ msgctxt "UI_MENU_QUIT"
 msgid "Quit game"
 msgstr "ゲームをやめる"
 
+#. The in-game menu: the button that ends the game as Quit game does and starts it again at once, so settings
+#. read at start apply
+msgctxt "UI_MENU_RESTART"
+msgid "Restart game"
+msgstr "ゲームを再起動"
+
 msgctxt "UI_MENU_ON"
 msgid "On"
 msgstr "ON"
@@ -3811,6 +3817,11 @@ msgstr "ゲームを閉じる"
 msgctxt "UI_OVERLAY_QUIT_APP"
 msgid "Quit application"
 msgstr "アプリを終了"
+
+#. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
+msgctxt "UI_OVERLAY_RESTART_BODY"
+msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
+msgstr "最後のセーブ以降の進行状況は失われます。再起動後に反映される設定が適用されます。"
 
 #. A card over the page when a mod's link could not be opened in the browser: its title, over the address
 msgctxt "UI_SHELL_URL_TITLE"

@@ -303,6 +303,12 @@ msgctxt "UI_MENU_QUIT"
 msgid "Quit game"
 msgstr "Oyundan çık"
 
+#. The in-game menu: the button that ends the game as Quit game does and starts it again at once, so settings
+#. read at start apply
+msgctxt "UI_MENU_RESTART"
+msgid "Restart game"
+msgstr "Oyunu yeniden başlat"
+
 msgctxt "UI_MENU_ON"
 msgid "On"
 msgstr "Açık"
@@ -3996,6 +4002,11 @@ msgstr "Oyunu kapat"
 msgctxt "UI_OVERLAY_QUIT_APP"
 msgid "Quit application"
 msgstr "Uygulamadan çık"
+
+#. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
+msgctxt "UI_OVERLAY_RESTART_BODY"
+msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
+msgstr "Son kayıttan bu yana ilerleme kaybolur. Yeniden başlatma gerektiren ayarlar geçerli olur."
 
 #. A card over the page when a mod's link could not be opened in the browser: its title, over the address
 msgctxt "UI_SHELL_URL_TITLE"

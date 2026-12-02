@@ -287,6 +287,12 @@ msgctxt "UI_MENU_QUIT"
 msgid "Quit game"
 msgstr "게임 그만두기"
 
+#. The in-game menu: the button that ends the game as Quit game does and starts it again at once, so settings
+#. read at start apply
+msgctxt "UI_MENU_RESTART"
+msgid "Restart game"
+msgstr "게임 다시 시작"
+
 msgctxt "UI_MENU_ON"
 msgid "On"
 msgstr "ON"
@@ -3834,6 +3840,11 @@ msgstr "게임 닫기"
 msgctxt "UI_OVERLAY_QUIT_APP"
 msgid "Quit application"
 msgstr "애플리케이션 종료"
+
+#. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
+msgctxt "UI_OVERLAY_RESTART_BODY"
+msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
+msgstr "마지막 저장 이후의 진행 상황은 사라집니다. 다시 시작해야 적용되는 설정이 적용됩니다."
 
 #. A card over the page when a mod's link could not be opened in the browser: its title, over the address
 msgctxt "UI_SHELL_URL_TITLE"

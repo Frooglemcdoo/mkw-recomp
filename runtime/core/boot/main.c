@@ -131,6 +131,15 @@ static const char *log_name_own(void) {
 
 // Opens the log file for a game run or the start screen (game = 1) and writes the buffered lines to it; anything else
 // drops them. Runs on the main thread before the boot starts other threads.
+// Windows' record of the last crash of mkw.exe (win32_wer.c), on its own thread: a fast fail (0xC0000409) left the
+// previous run's log without an error line (#927 #979 #1025 #1032), and the event log query may take a while
+static void log_crash_record(void *arg) {
+    (void)arg;
+    char rec[320];
+    if (plat_last_crash_record("mkw.exe", 72, rec, sizeof rec))
+        rt_log("diag: Windows' newest crash record of mkw.exe in the last 3 days: %s", rec);
+}
+
 static void log_open(int game, const char *own) {
     char dir[PLAT_PATH_MAX * 3], from[PLAT_PATH_MAX * 3 + 16], to[PLAT_PATH_MAX * 3 + 16];
     char *cut = NULL;
@@ -172,6 +181,8 @@ static void log_open(int game, const char *own) {
     // commit no release has tells a report from a build with local changes (#88 on 11/11/2026: a log line of a
     // transcoder that is in no commit)
     rt_log("log: %s (MKW Recomp %s)", g_log_path, rt_port_version);
+    PlatThread *wer = plat_thread_new(log_crash_record, NULL, "crash record");
+    if (wer) plat_thread_detach(wer);
     unsigned ssf = 0;   // Windows 0xC0000409/0xD exits: is hardware stack protection on (platform.h)
     int ss = plat_shadow_stack(&ssf);
     if (ss == 0)

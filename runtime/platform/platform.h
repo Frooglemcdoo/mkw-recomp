@@ -324,6 +324,10 @@ typedef struct {
     char host_stack[400];      // its callers as "module+0xoffset" from the fault on (Windows; "" elsewhere)
 } PlatCrash;
 void plat_crash_hook(void (*fn)(const PlatCrash *c));
+// The newest crash Windows Error Reporting logged of the program exe_name ("mkw.exe") in the last max_age_hours, as
+// "YYYY-MM-DDTHH:MM:SS UTC: exception 0x<code> in <module>+0x<offset>": what a fast fail that no handler of ours saw
+// left (win32_wer.c). 0 when there is none, and always on Linux.
+int plat_last_crash_record(const char *exe_name, unsigned max_age_hours, char *out, size_t cap);
 // Runs fn(arg) on this thread and returns 1. If a fault of the kinds above except a stack overflow happens inside it,
 // in any module, and no memory hook takes it, fn is abandoned where it faulted and this returns 0 with the fault in
 // *why (module: "mkw", "mkwgame", "no module" or "plugin" for any other library): for code of a plugin's that must

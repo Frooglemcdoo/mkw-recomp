@@ -1,0 +1,6 @@
+__pycache__/
+build/
+*.dll
+*.nup
+*.zs
+assets/

@@ -1,0 +1,67 @@
+diff --git a/runtime/core/base/cfg.c b/runtime/core/base/cfg.c
+index 38d2e26..2c1be79 100644
+--- a/runtime/core/base/cfg.c
++++ b/runtime/core/base/cfg.c
+@@ -72,7 +72,7 @@ static const CfgRow rows[] = {
+     // psychov; not a menu row
+     S("HDR_SYSTEM", "display", "", NULL, LIVE),
+     S("DEVICE_PROFILE", "display", "auto", "auto|desktop|deck", RESTART),
+-    S("RESOLUTION", "display", "original", "original|540|720|900|1080|1440|2160", RESTART),
++    S("RESOLUTION", "display", "original", "original|540|720|900|1080|1440|2160|2880", RESTART),
+     S("ASPECT", "display", "16:9", "16:9|window|21:9|32:9|48:9", RESTART),
+     S("HUD_POSITION", "display", "16:9", "16:9|edges", RESTART),   // the race HUD in the middle 16:9 or at the screen edges
+     // temporal upscaling in the place of the game's own (vk_temporal.c): the engine is live, the quality sets the
+diff --git a/runtime/core/boot/patches.c b/runtime/core/boot/patches.c
+index 5f69f17..68ec4c7 100644
+--- a/runtime/core/boot/patches.c
++++ b/runtime/core/boot/patches.c
+@@ -1252,11 +1252,12 @@ static void output_size(const RtGame *g) {
+             // while a smaller one cuts what the game draws past it: the last pass at the 3D scene's lines (For3D =
+             // lines / 0.65 docked, #512) and the photo mode's 1.5 x Screen supersample (#515 #545 #687, 2880x1620 at
+             // 1080) were clipped to the corner, a x1.5 zoom (p515a/p515b, 26/11/2026: the same photo with the output
+-            // at 3840x2160 came out right). So the textures hold 1/0.65 of the lines, 8K at most.
++            // at 3840x2160 came out right). So the textures hold 1/0.65 of the lines, up to 4432 lines for a 2880-line docked scene.
+             // (0.1.19's leak at this size, #961 #967 #467, was a recording copy never released, 57151073; capped to the
+             // game's 3840x2160 meanwhile, which brought the photo mode's crop back at 2160 lines)
+             for (int k = 0; k < 2; k++) wh[k] = ((uint32_t)ceil(wh[k] / OUTPUT_SCENE_SCALE) + 1) & ~1u;
+-            if (wh[1] > 4320) wh[0] = wh[0] * 4320u / wh[1] & ~1u, wh[1] = 4320;
++            const uint32_t max_height = 4432;  // ceil(2880 / 0.65), rounded up to even
++            if (wh[1] > max_height) wh[0] = wh[0] * max_height / wh[1] & ~1u, wh[1] = max_height;
+         }
+         output_wh[0] = wh[0], output_wh[1] = wh[1];
+         memcpy((void *)(uintptr_t)(g->patch_page + OUTPUT_SIZE), wh, sizeof wh);
+diff --git a/runtime/ui/menu/settings_tabs.cpp b/runtime/ui/menu/settings_tabs.cpp
+index ff4f955..c8b6b79 100644
+--- a/runtime/ui/menu/settings_tabs.cpp
++++ b/runtime/ui/menu/settings_tabs.cpp
+@@ -68,7 +68,7 @@ void settings_list_gpus(VkInstance inst) {
+ 
+ // Window sizes: the common 16:9 sizes that fit the monitor, the 1920x1080 default and the current size.
+ static const int kSizes[][2] = {{1280, 720}, {1366, 768}, {1600, 900}, {1920, 1080}, {2560, 1440}, {3200, 1800},
+-                                {3840, 2160}};
++                                {3840, 2160}, {5120, 2880}};
+ enum { MAX_SIZES = sizeof kSizes / sizeof *kSizes + 1 };
+ 
+ static void row_window_size(void) {
+@@ -318,7 +318,7 @@ static void auto_set(void) {
+     bool weak = g_gpu_n <= 0 || !g_gpu_discrete[gi] || mb < 6 * 1024, strong = !weak && mb >= 16 * 1024;
+     const char *preset = weak ? "medium" : strong ? "high" : "console";
+     int want = weak ? 720 : strong ? mh : 1080;
+-    static const int kRes[] = {540, 720, 900, 1080, 1440, 2160};
++    static const int kRes[] = {540, 720, 900, 1080, 1440, 2160, 2880};
+     int res = kRes[0];
+     for (int r : kRes)
+         if (r <= want && r <= mh) res = r;
+@@ -429,9 +429,9 @@ static void tab_graphics(float scale) {
+     opt_indent(false);
+     opt_group(UI_MENU_GROUP_RESOLUTION);
+     {   // the game's internal render resolution (sdk/fs/romfs_res.c), read at start
+-        static const char *const vals[] = {"original", "540", "720", "900", "1080", "1440", "2160"};   // 2160: issue #55
+-        const char *names[7] = {menu_text(UI_MENU_RESOLUTION_ORIGINAL), "540p", "720p", "900p", "1080p", "1440p", "2160p"};
+-        opt_choice_list("MKW_RESOLUTION", UI_MENU_RESOLUTION, vals, names, 7, UI_MENU_RESOLUTION_DESC);
++        static const char *const vals[] = {"original", "540", "720", "900", "1080", "1440", "2160", "2880"};   // 2160: issue #55
++        const char *names[] = {menu_text(UI_MENU_RESOLUTION_ORIGINAL), "540p", "720p", "900p", "1080p", "1440p", "2160p", "2880p (5K)"};
++        opt_choice_list("MKW_RESOLUTION", UI_MENU_RESOLUTION, vals, names, sizeof(vals) / sizeof(vals[0]), UI_MENU_RESOLUTION_DESC);
+         // #880: on a 4 GB card at 1080 lines the driver counted 5380 MiB in a race (w880a, 1050 Ti); FSR 3.1's
+         // upscaling and frame generation were 65 and 105 of it, so the note goes here, not under those engines
+         if (vk_vram_full()) opt_text(UI_MENU_VRAM_FULL, true);

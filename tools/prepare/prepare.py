@@ -82,7 +82,7 @@ import game_texts  # (build_all: the game's texts in ca, gl, eu, tr)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gamecode import DamagedSource, compile_game, cpu_level
 from gamesource import check, is_nx, loose_romfs, package_key, unpack, verify_package
-from warmstep import warm
+from warmstep import gpu_key, warm
 import seqnodes  # (the phase table Straight to presses through the menus by)
 from gamecopy import BUILD_BYTES, check_space, clear_dir, copy_tree, own_dir, remove_stale, romfs_bytes, tree_bytes
 from nup import Nup
@@ -414,6 +414,9 @@ def main() -> None:
             # translator skipped it and left the new libraries to the first start)
             "warm": f"{build.game_id()} {version.name} {translator_key()} pairs{PAIRS_VERSION} pack{PACK_VERSION}",
         }
+        warm_version = keys["warm"]
+        if gpu := gpu_key(game, runtime):  # last in the key: the start screen reads it from there
+            keys["warm"] += f" gpu {gpu}"
         # not a step of its own (the start screen shows STEPS): renodx.py's programs, done before warm under their own
         # key, so a change to renodx.py does not redo the shaders step for everyone
         keys["tonemap"] = tonemap_key(keys["shaders"])
@@ -424,6 +427,11 @@ def main() -> None:
             "shaders": f"{exefs_src} {romfs_src} {translator_key()}",
             "warm": f"{build.game_id()} {romfs_src}",
         })  # fmt: skip
+        # a warm step done before the key had the GPU is taken as done for this one: warming every player again at
+        # this update would cost AMD's Windows driver its 300 s cut (#1031); a stale cache costs one start, as before
+        if gpu and state["done"].get("warm") == warm_version:
+            state["done"]["warm"] = keys["warm"]
+            save_state(dest, state)  # the step is skipped below, and the start screen reads the GPU from the record
         if args.recomplauncher:
             library = "mkwgame.dll" if args.target == "windows" else "mkwgame.so"
             for output, step_name in (

@@ -4,6 +4,7 @@ Not run on its own.
 """
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +12,22 @@ from pathlib import Path
 from machine import emit
 
 WARM_TIMEOUT = 1800  # mkw --prewarm: ~10 000 shader libraries compiled cold on every core
+
+
+def gpu_key(game: Path, runtime: Path | None = None) -> str:
+    """mkw --gpu-key: the GPU and driver the game would run on (vendor:device:pipelineCacheUUID, vk_gpu_check.c), as the
+    game folder's mkw.ini picks it. The warm step fills caches only that driver reads: in its key, a new driver warms
+    again, from the start screen (launcher_setup.cpp setup_gpu_changed) instead of the next start compiling every
+    pipeline before its window opens (#1034, #1051: 133 s on an RTX 5060). "" when it cannot say (no device, an old
+    runtime): the key is then the version's only."""
+    exe = (runtime or game) / ("mkw.exe" if os.name == "nt" else "mkw")
+    try:
+        p = subprocess.run([str(exe), "--gpu-key"], env=dict(os.environ, MKW_GAME_DIR=str(game)), capture_output=True,
+                           text=True, timeout=60, check=False)  # fmt: skip
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    key = (p.stdout or "").strip()
+    return key if p.returncode == 0 and re.fullmatch(r"[0-9a-f]+:[0-9a-f]+:[0-9a-f]{32}", key) else ""
 
 
 def warm(game: Path, work: Path, runtime: Path | None = None, out: Path | None = None) -> None:

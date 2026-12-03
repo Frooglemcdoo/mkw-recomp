@@ -4,6 +4,7 @@ The shader translator (`sm86/translate`), the SPIR-V patcher and the recompiler'
 
 | File | What it checks |
 |---|---|
+| `test_mesh_output.py` | Runs the generated mesh attribute gather on multi-tile vertex and primitive data, including sparse output locations and more than 64 triangles |
 | `test_warp32.py` | Executes the translator's actual shuffle/ballot helpers and emitted signed/unsigned reductions as C++ on synthetic 32/64/128-lane subgroups, with distinct values per logical warp and partially active masks |
 | `test_spirv_images.py` | Integer image variants of synthetic compute shaders through the production patcher (`t_spirv_images.c`): signed and unsigned storage images, separate image/sampler construction, input preservation and actionable failure reasons; optional SPIR-V validation |
 | `test_spirv_depth.py` | The runtime's -1..1 depth rewrite for devices without `VK_EXT_depth_clip_control` (`t_spirv_depth.c`) on shaders shaped as the translator writes them: a vertex shader writing `gl_Position` one component at a time with an early return, the mesh-as-compute vertex shader (`MESH_CS_VS`), a mesh shader (its position store converted, a single-component store refused), a Position outside a block, a fragment shader left alone; each result passes `spirv-val` and computes z = (z + w) * 0.5 |

@@ -103,7 +103,17 @@ Ours:
 
 ### Tested
 
-- (from the packages, after `prep_check.py --draft` on Linux and Windows)
+From the packages Actions built for this tag, before publishing:
+
+- The whole setup from the Linux AppImage (game 1.0.0) ran every step (generate, compile, shaders, warm-up) and ended
+  OK.
+- The whole setup from the Windows zip (6-thread Windows PC, game 1.0.0) in about 19 minutes.
+
+### Known issues
+
+- **Windows: the setup can stop at the shaders step with `spec.py failed`** when every try to read NVIDIA's
+  instruction description comes out garbled (more likely while the PC is busy). Run the setup again: the next try
+  usually passes. A fix is in the works.
 
 ## 0.1.21
 

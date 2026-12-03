@@ -370,6 +370,7 @@ static const CfgRow rows[] = {
     K("PIPE_TRACE"),
     K("PIPE_WORKERS"),
     K("POOL_SPILL"),
+    K("PRESNAP_PERIOD"),
     K("PRIV_LOG"),
     K("PROBE"),
     K("PROFILE"),
@@ -461,6 +462,9 @@ static const CfgRow rows[] = {
     K("VS_OUTS"),
     K("WB_PAR"),
     K("WHEEL_FEEL_LOG"),   // input/kart_feel.c: the road feel's raw values four times a second, for tuning
+    K("WW_VOLATILE"),
+    K("WW_VOLATILE_RESET"),
+    K("WW_VOLATILE_RUN"),
 };
 #define N_ROWS (sizeof rows / sizeof *rows)
 

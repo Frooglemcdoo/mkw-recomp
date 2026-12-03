@@ -167,6 +167,13 @@ def refusals(run: Run, binary: Path, env: dict[str, str], measure: bool = False)
             out.append(f"runtime/ is newer than build/mkw ({newer[0].relative_to(ROOT)}): build first")
     if subprocess.run(["pgrep", "-x", "mkw"], capture_output=True).returncode == 0:
         out.append("a build/mkw is already running (one run at a time)")
+    # 03/12/2026, g190d: the job runner refused (another job ran) and its one log line read as a crash at frame 0.
+    if shutil.which("job-runner") and not env.get("JOB_PARALLEL"):
+        units = subprocess.run(["systemctl", "--user", "list-units", "job-*", "--state=active", "--no-legend",
+                                "--plain"], capture_output=True, text=True).stdout.split()
+        if busy := [u for u in units if u.startswith("job-") and u.endswith((".scope", ".service"))]:
+            out.append(f"another job is running ({', '.join(busy)}): wait for it, or JOB_PARALLEL=1 for a run that "
+                       "measures nothing beside it")
     # 03/12/2026: g190a, a setup folder's mkw run outside its AppImage, died at once on libvpx.so.6 and read as a crash.
     ldd = subprocess.run(["ldd", str(binary)], capture_output=True, text=True,
                          env={**os.environ, "LD_LIBRARY_PATH": env.get("LD_LIBRARY_PATH", "")})

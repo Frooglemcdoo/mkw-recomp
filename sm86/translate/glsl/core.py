@@ -503,11 +503,14 @@ def translate(
     first_form = 0  # an append counter reset by the first invocation only (glsl/first_store.py)
     if structured is not None and stage == "cs" and shape and any("atomic" in x for x in structured):
         structured, first_form = first_store.split(structured, shape)
+        if first_form:
+            b.cbufs.add(0)  # the split's guard reads the original grid dimensions
     gsearch = b.global_search_fns() + b.ipa_dyn_fns()  # before the declarations: it reads bank 0 and may mark buffers written
     head = declarations(b, stage, shape)
     if first_form:
         head.append(first_store.declaration())
         b.reflection["first_store"] = first_form
+        b.reflection["first_store_indirect"] = 1
     regs = ", ".join([f"r{n} = 0u" for n in sorted(b.regs)] + [f"ur{n} = 0u" for n in sorted(b.uregs)]) or "rdummy = 0u"
     preds = ", ".join([f"p{n} = false" for n in range(7)] + [f"up{n} = false" for n in range(7)])
     # precise: no FMUL + FADD fused into an FMA by the compiler (NoContraction, as eden-nx2 marks each FADD, FMUL and

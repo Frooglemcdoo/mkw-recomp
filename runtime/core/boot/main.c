@@ -765,7 +765,8 @@ static void portable_paths(RtConfig *c) {
     // The RomFS: a romfs/ folder of loose files in the selected game folder, as exefs/ (MKW_ROMFS, mkw.ini's romfs and
     // --romfs may also name a .nup package, romfs.c).
     c->romfs = portable_path(exe, "MKW_ROMFS", "romfs", NULL, pp_romfs, sizeof pp_romfs, c->romfs);
-    if (!*c->romfs && setup_linked_romfs(exe, pp_romfs, sizeof pp_romfs)) {
+    // NULL too: the start screen's paths (run_launcher) set only the profile, and #1038's case crashed it there
+    if ((!c->romfs || !*c->romfs) && setup_linked_romfs(exe, pp_romfs, sizeof pp_romfs)) {
         rt_log("cfg: mkw.ini names no romfs; the last setup linked %s, used and written back", pp_romfs);
         c->romfs = pp_romfs;
         cfg_set("MKW_ROMFS", pp_romfs);

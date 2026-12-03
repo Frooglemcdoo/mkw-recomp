@@ -47,6 +47,8 @@ enum { VK_GPU_CACHE_KEY_MAX = 64 };   // "vendor:device:" (up to 8 hex digits ea
 // pick_device would take (vk_gpu_check.c): a new driver gives another UUID, and the caches the setup's warm step filled
 // are then dropped. 0 (out empty) without a usable device or Vulkan driver.
 int vk_gpu_cache_key(char *out, size_t cap);
+// The same key of a device's properties (the pairs prewarm's stuck list, vk_pipe_stuck.c); cap >= VK_GPU_CACHE_KEY_MAX.
+void vk_gpu_key_of(const VkPhysicalDeviceProperties *p, char *out, size_t cap);
 
 #ifdef __cplusplus
 }

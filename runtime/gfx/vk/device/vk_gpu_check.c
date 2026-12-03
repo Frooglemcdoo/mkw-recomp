@@ -7,6 +7,19 @@
 
 #include "vk_gpu_check.h"
 
+static void key_of(uint32_t vendor, uint32_t device, const uint8_t *uuid, char *out, size_t cap) {
+    if (cap < VK_GPU_CACHE_KEY_MAX) {
+        if (cap) out[0] = 0;
+        return;
+    }
+    int n = snprintf(out, cap, "%04x:%04x:", vendor, device);
+    for (int i = 0; i < VK_UUID_SIZE && n > 0 && (size_t)n + 3 <= cap; i++) n += snprintf(out + n, cap - (size_t)n, "%02x", uuid[i]);
+}
+
+void vk_gpu_key_of(const VkPhysicalDeviceProperties *p, char *out, size_t cap) {
+    key_of(p->vendorID, p->deviceID, p->pipelineCacheUUID, out, cap);
+}
+
 int vk_gpu_cache_key(char *out, size_t cap) {
     if (cap) out[0] = 0;
     VkApplicationInfo ai = {.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO, .apiVersion = VK_API_VERSION_1_3};
@@ -18,9 +31,7 @@ int vk_gpu_cache_key(char *out, size_t cap) {
     vkDestroyInstance(inst, NULL);
     if (r.best < 0 || cap < VK_GPU_CACHE_KEY_MAX) return 0;
     const VkGpuInfo *g = &r.gpu[r.best];
-    int n = snprintf(out, cap, "%04x:%04x:", g->vendor, g->device);
-    for (int i = 0; i < VK_UUID_SIZE && n > 0 && (size_t)n + 3 <= cap; i++)
-        n += snprintf(out + n, cap - (size_t)n, "%02x", g->cache_uuid[i]);
+    key_of(g->vendor, g->device, g->cache_uuid, out, cap);
     return 1;
 }
 

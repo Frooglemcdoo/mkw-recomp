@@ -517,6 +517,10 @@ msgctxt "UI_MENU_FPS_AUTO"
 msgid "Automatic"
 msgstr "स्वचालित"
 
+msgctxt "UI_MENU_FPS_LOCKED"
+msgid "Automatic while a mod locks it."
+msgstr "जब तक कोई मॉड इसे लॉक रखे, स्वचालित।"
+
 msgctxt "UI_MENU_LOGIC_HZ"
 msgid "Logic rate"
 msgstr "लॉजिक रेट"

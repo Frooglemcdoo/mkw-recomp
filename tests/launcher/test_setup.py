@@ -158,10 +158,10 @@ def test_warm_failure_does_not_fail_the_setup(
     # Until 17/11/2026 the prewarm ran the game for a minute and kept the keys of what its title drew.
     def run(argv: list[str], **kwargs: object) -> SimpleNamespace:
         if failure == "timeout":
-            raise prepare.subprocess.TimeoutExpired(argv, 1)
+            raise subprocess.TimeoutExpired(argv, 1)
         return SimpleNamespace(returncode=70)
 
-    monkeypatch.setattr(prepare.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     prepare.warm(tmp_path / "game", tmp_path / "setup-work")  # does not raise
     assert "left to the game" in capsys.readouterr().err
 
@@ -417,7 +417,7 @@ def test_warm_uses_launcher_with_selected_installation(tmp_path: Path, monkeypat
         calls.append((argv, kwargs))
         return SimpleNamespace(returncode=0)
 
-    monkeypatch.setattr(prepare.subprocess, "run", start)
+    monkeypatch.setattr(subprocess, "run", start)
     prepare.warm(game, game / "setup-work", runtime)
     argv, kwargs = calls[0]
     assert argv == [str(runtime / ("mkw.exe" if os.name == "nt" else "mkw")), "--prewarm"]
@@ -445,7 +445,7 @@ def test_setup_preserves_short_alias_for_warmup(tmp_path: Path, monkeypatch: pyt
     monkeypatch.setattr(prepare, "STEPS", ("check", "warm"))
     monkeypatch.setattr(prepare, "check", lambda *args: (source / "exefs", source / "romfs",
                                                        SimpleNamespace(name="test")))
-    monkeypatch.setattr(prepare.subprocess, "run", start)
+    monkeypatch.setattr(subprocess, "run", start)
     monkeypatch.setattr(sys, "argv", ["prepare.py", "--game", str(alias), "--runtime", str(runtime),
                                       "--source", str(source)])
     # main opens its setup log on stderr. Restore pytest's capture stream after exercising the real argument path

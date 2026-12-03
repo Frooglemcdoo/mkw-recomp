@@ -10,11 +10,14 @@ around it (1.9.0, PR #1073). This checks such a port against the old version's, 
           frame_slot holds frame_update.
   seed    every GetSystemTick call in a function with the generator's 0x6c078965 (both versions), against the seed
           sites: what each file leaves alone.
+  imports the SDK functions the new main imports and the old one does not; "?" when no string of runtime/ names it
+          (no HOST_OVERRIDE): its SDK code runs, and one that opens a console service stops the game on IPC. Not all
+          are: 1.0.0 -> 1.8.0 gives 91 "?" and 1.8.0 runs; 1.8.0 -> 1.9.0 gave 2, and one stopped the game (g190c).
 A line per item; "!" marks one to look at. Exit 1 when a site's original word is not in the new main.
 
 Usage: uv run tools/analisis/bin/port_check.py --old ~/Juegos/mkw-copias/1.8.0 --new ~/Juegos/mkw-copias/1.9.0 \
-           --old-number 180 --new-number 190 [--new-patches recomp/patches-mkw-190.txt] [--only sites,fields,data,seed]
-The binary databases (seed) are build/bindb-<number>.sqlite (bindb.py --exefs DIR --out ...); 1.0.0's is
+           --old-number 180 --new-number 190 [--new-patches recomp/patches-mkw-190.txt] [--only sites,fields,data,seed,imports]
+The binary databases (seed, imports) are build/bindb-<number>.sqlite (bindb.py --exefs DIR --out ...); 1.0.0's is
 build/bindb.sqlite. Patches files and version rows default to recomp/versions.py's and runtime/core/boot/version.c.
 """
 
@@ -216,6 +219,42 @@ def check_seed(old: Exe, new: Exe, args) -> None:
             print(f"! seed {num}: sites with no such call: {', '.join(f'{x:x}' for x in sorted(sites - hits))}")
 
 
+def main_imports(db: Path) -> dict[str, str]:
+    """The names main imports, mangled to demangled (sym's imports; plt holds only the demangled one)."""
+    con = sqlite3.connect(db)
+    return dict(con.execute("select name, demangled from sym where module='main' and kind='import'").fetchall())
+
+
+def replaced_symbols() -> set[str]:
+    """Every mangled name a string literal of runtime/ holds: HOST_OVERRIDE's first argument, directly or through a
+    #define (fs_host.c's S_* names)."""
+    names = set()
+    for p in (ROOT / "runtime").rglob("*.[ch]*"):
+        names.update(re.findall(r'"(_Z[A-Za-z0-9_]+)"', p.read_text(encoding="utf-8", errors="replace")))
+    return names
+
+
+def check_imports(args) -> None:
+    """The SDK functions the new main imports and the old one does not. One the runtime does not replace runs the
+    SDK's own code, which for a console service opens it by IPC and stops the game (03/12/2026: 1.9.0's
+    nn::fs::GetFreeSpaceSize, svc 0x1f at the first frame of g190c)."""
+    dbs = [ROOT / ("build/bindb.sqlite" if n == 100 else f"build/bindb-{n}.sqlite")
+           for n in (args.old_number, args.new_number)]  # fmt: skip
+    if missing := [d for d in dbs if not d.exists()]:
+        print(f"! imports: no {', '.join(str(d.relative_to(ROOT)) for d in missing)} (bindb.py --exefs ... --out ...)")
+        return
+    old_i, new_i = main_imports(dbs[0]), main_imports(dbs[1])
+    new = sorted(new_i.keys() - old_i.keys())
+    print(f"  imports: {len(new)} new in {args.new_number}, {len(old_i.keys() - new_i.keys())} gone")
+    replaced = replaced_symbols()
+    for name in new:
+        shown = new_i[name] or name
+        if name in replaced:
+            print(f"  import {shown}: replaced by the runtime")
+        else:
+            print(f"? import {shown}: no string of runtime/ names it: its SDK code runs; read it for a service call")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--old", type=Path, required=True, help="the old version's copy (exefs/ inside)")
@@ -224,7 +263,7 @@ def main() -> None:
     ap.add_argument("--new-number", type=int, required=True)
     ap.add_argument("--old-patches", type=Path)
     ap.add_argument("--new-patches", type=Path)
-    ap.add_argument("--only", default="sites,fields,data,seed")
+    ap.add_argument("--only", default="sites,fields,data,seed,imports")
     args = ap.parse_args()
     by_number = {v.number: v.patches for v in VERSIONS}
     args.old_patches = args.old_patches or by_number[args.old_number]
@@ -245,6 +284,8 @@ def main() -> None:
                 check_data(old, new, rows[args.old_number], rows[args.new_number])
     if "seed" in only:
         check_seed(old, new, args)
+    if "imports" in only:
+        check_imports(args)
     sys.exit(1 if bad else 0)
 
 

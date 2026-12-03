@@ -79,8 +79,12 @@ def ini_inherited(binary: Path, env: dict[str, str]) -> dict[str, str]:
 def common_env(env: dict[str, str], run: Run) -> None:
     # A run measures the game's own frames: frame generation is real GPU work and waits between them (ini_inherited).
     default(env, "MKW_FRAMEGEN", "off")
-    # The 720 lines of the 660M: romfs overlay (tools/romfs/resolution.py) and the game output (patches.c).
-    default(env, "MKW_ROMFS_PATCHES", "build/romfs-res", if_empty=False)
+    # The 720 lines of the 660M: romfs overlay (tools/romfs/resolution.py) and the game output (patches.c). The overlay
+    # is of build/'s game copy: another binary (MKW_RUN_BIN, a setup folder of another version) writes its own from
+    # MKW_RESOLUTION (romfs_res.c); 03/12/2026, g190b: 1.9.0 stopped on build/romfs-res's Product_100 archive.
+    other = env.get("MKW_RUN_BIN") or env.get("LIVE_BIN")
+    own = not other or Path(other).resolve() == (ROOT / "build/mkw").resolve()
+    default(env, "MKW_ROMFS_PATCHES", "build/romfs-res" if own else "0", if_empty=False)
     default(env, "MKW_RESOLUTION", "720")
     default(env, "MKW_SPARSE_MIB", "768")
     # 4096 MiB: with 3072 both heaps fill and the race's 1280x720 targets are not created (sp-v0, 01/11/2026).

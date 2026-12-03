@@ -163,6 +163,12 @@ def refusals(run: Run, binary: Path, env: dict[str, str], measure: bool = False)
             out.append(f"runtime/ is newer than build/mkw ({newer[0].relative_to(ROOT)}): build first")
     if subprocess.run(["pgrep", "-x", "mkw"], capture_output=True).returncode == 0:
         out.append("a build/mkw is already running (one run at a time)")
+    # 03/12/2026: g190a, a setup folder's mkw run outside its AppImage, died at once on libvpx.so.6 and read as a crash.
+    ldd = subprocess.run(["ldd", str(binary)], capture_output=True, text=True,
+                         env={**os.environ, "LD_LIBRARY_PATH": env.get("LD_LIBRARY_PATH", "")})
+    if missing := [ln.split()[0] for ln in ldd.stdout.splitlines() if "not found" in ln]:
+        out.append(f"{binary} lacks {', '.join(missing)}: a setup folder's mkw takes them from its package, "
+                   "LD_LIBRARY_PATH=<mount>/lib with the AppImage's --appimage-mount (as dev/tools/prep_check.py)")
     floor = int(env.get("MIN_AVAIL") or MIN_AVAIL)
     if floor < MIN_AVAIL:
         out.append(f"MIN_AVAIL={floor} refused: the floor is {MIN_AVAIL} MB; wait for memory instead (WAIT_MEM)")
